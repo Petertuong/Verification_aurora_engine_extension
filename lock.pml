@@ -1,8 +1,9 @@
 #define N 2 //assume 2 workers
 #define NONE 255 //no worker hold the lock
-
-mtype {REQUEST, RELEASE, GRANT, EXPIRED, //lock
-        WRITE, ACCEPT, REJECT, DONE} //database 
+#define timeout true //premature timeout
+mtype {REQUEST, RELEASE, GRANT, EXPIRED,            //lock
+        WRITE, ACCEPT, REJECT, DONE, STALE,         //database
+        REASSIGN, REASSIGNED, NOT_NEEDED}           //leader <-> database
 
 
 //the lock does not care about the proposal number
@@ -11,21 +12,29 @@ chan worker2lock = [N] of { mtype, bit } //request/release, WID
 chan queue = [N] of { bit }
 
 //grant/expired, T_num
-chan lock2worker[N] = [N] of { mtype, byte } 
+chan lock2worker[N] = [N] of { mtype, byte }
 
-//write/done, WID, T_num, J_num, J_state
-chan worker2database = [N] of { mtype, bit, byte, byte, mtype }
+//write/done, WID, T_num, J_num, J_state, Epoch
+chan worker2database = [N] of { mtype, bit, byte, byte, mtype, byte }
 
-// accept/reject, WID, T_num (T_num lets the worker match the reply to its own write)
+// accept/reject/stale, WID, T_num (T_num lets the worker match the reply to its own write)
 chan database2worker = [N] of { mtype, bit, byte }
+
+//reassign, J_num, new owner
+chan leader2database = [1] of { mtype, byte, bit }
+//reassigned/not_needed, J_num, new Epoch, current J_state
+chan database2leader = [1] of { mtype, byte, byte, byte }
+//job handed over by the leader: J_num, Epoch, current J_state
+chan leader2worker[N] = [1] of { byte, byte, byte }
+
 bool want[N] = false;
 bool lock_held[N] = false;
 
 // ---------- jobs ----------
-#define NJOBS  3          //jobs per worker
+#define NJOBS  3          //jobs per worker: W0 gets jobs 1..3, W1 gets jobs 4..6
 #define NSTATE 3          //writes per job, one per job state
-#define MAXJ   5          //job numbers 1..MAXJ are drawn from (overlap possible)
-#define DBSIZE 7          //record slots 0..6 (slot 0 unused), also covers -DDISJOINT
+#define DBSIZE 7          //record slots 0..6 (slot 0 unused)
+#define NREASSIGN 1       //how many times the leader (wrongly) reassigns a job
 
 //job states, written in this order (0 = never written)
 #define ASSIGNED  1
@@ -36,30 +45,45 @@ typedef record {
     byte j_num; //job number (e.g. video ID)
     byte j_state; //state of the job (Assigned, pending, succeeded)
     byte owner; //The most recent worker writing this
+    byte assignee; //worker the job is currently assigned to (changed only by the leader)
+    byte epoch; //assignment version, raised by the database on every reassignment
 }
 
 record db[DBSIZE]; //the data store, indexed by job number
 
+#define EPOCH_OK(j, e) (e == db[j].epoch)
+
+
 proctype worker(bit wid) {
     byte t_num;
-    byte jobs[NJOBS];   //job numbers this worker was given by the (abstracted) leader
-    byte k;             //index into jobs[]
+    byte k = 0;         //own jobs started so far
+    byte j;             //job being worked on
+    byte e;             //epoch of my assignment of job j
     byte st;            //job state to write next
+    byte s;             //job state handed over on reassignment
     bool ok;            //last write completed
+    bool stale;         //my assignment of job j is outdated (job was reassigned)
 
-    //---- leader assigns 3 distinct jobs, ascending (cuts the combinations to 10) ----
-    atomic {
-        //random: a job may be given to both workers (leader wrongly thinks one failed)
-        select(k : 1 .. MAXJ-2);         jobs[0] = k;
-        select(k : jobs[0]+1 .. MAXJ-1); jobs[1] = k;
-        select(k : jobs[1]+1 .. MAXJ);   jobs[2] = k
+    //A worker takes its own jobs one by one, and can be handed a reassigned
+    //job by the leader. With nothing left to do it waits here (valid end state).
+end_idle:
+    do
+    :: (k < NJOBS || nempty(leader2worker[wid])) ->
+        if
+        :: k < NJOBS ->                             //next own job (static initial assignment)
+                k++;
+                j = wid*NJOBS + k;
+                e = 1;
+                st = ASSIGNED
+        :: leader2worker[wid] ? j, e, s ->          //job reassigned to me
 
-    }
+                st = (s == 0 -> ASSIGNED : s)       //resume: redo the current state
 
-    for (k : 0 .. NJOBS-1) {
-        st = ASSIGNED;
+        fi;
+        stale = false;
+
         do
-        :: st > NSTATE -> break            //all three states of this job written
+        :: st > NSTATE || stale -> break            //job finished, or no longer mine
         :: else ->
             //---- one lock round = one write of state st ----
             atomic {
@@ -72,16 +96,17 @@ proctype worker(bit wid) {
                 :: lock2worker[wid] ? GRANT, t_num -> //lock granted
                         want[wid] = false;
 
-                        worker2database ! WRITE, wid, t_num, jobs[k], st; //request to write to the database
+                        worker2database ! WRITE, wid, t_num, j, st, e; //request to write to the database
 
                         if
-                            //SREQ-LM-1: the store accepted my token
+                            //SREQ-LM-1: the store accepted my token and my epoch
                             :: database2worker ? ACCEPT, eval(wid), eval(t_num) ->
-crit:                               printf("%d: Enter critical section, job %d state %d\n", wid, jobs[k], st);
-                                    worker2database ! DONE, wid, t_num, jobs[k], st;
+crit:                               printf("%d: Enter critical section, job %d state %d epoch %d\n", wid, j, st, e);
+                                    worker2database ! DONE, wid, t_num, j, st, e;
                                     ok = true
 
-                            :: database2worker ? REJECT, eval(wid), eval(t_num) -> skip  //stale token
+                            :: database2worker ? REJECT, eval(wid), eval(t_num) -> skip          //stale token: retry
+                            :: database2worker ? STALE, eval(wid), eval(t_num) -> stale = true   //job reassigned: drop it
                         fi;
                         worker2lock ! RELEASE, wid;
                         break
@@ -91,20 +116,20 @@ crit:                               printf("%d: Enter critical section, job %d s
 
             if
             :: ok   -> st++                    //next state of the same job
-            :: else -> skip                    //rejected: retry the same state
+            :: else -> skip                    //rejected: retry the same state (or leave, if stale)
             fi
         od
-    }
+    od
 }
 
 proctype lock_manager() {
     bit id;
-    byte token = 1;     //starts at 1: the store starts at 0, and its DONE check needs token < t_num
+    byte token = 1;     
     byte holder = NONE;
     end:
-    do 
+    do
         :: worker2lock ? REQUEST(id) -> queue ! id
-        
+
         :: nempty(queue) && holder == NONE ->
                 queue ? id;
                 holder = id;
@@ -114,13 +139,13 @@ proctype lock_manager() {
                 assert(lock_held[0] != lock_held[1]) //SREQ-LM-4
 
 
-        :: worker2lock ? RELEASE(id) -> 
+        :: worker2lock ? RELEASE(id) ->
                 if
                 :: id == holder -> lock_held[holder] = false; holder = NONE
                 :: else -> skip                 //stale release after expiry
                 fi
-        
-        :: holder != NONE && timeout -> 
+
+        :: holder != NONE && timeout ->
                 lock2worker[holder] ! EXPIRED, token;
                 lock_held[holder] = false;
                 holder = NONE
@@ -129,32 +154,74 @@ proctype lock_manager() {
 
 }
 
+//The leader does only one thing here: occasionally it wrongly believes a worker
+//has failed and reassigns one of its jobs to the other worker. The database is
+//asked first (it raises the epoch); only then is the new worker told.
+proctype leader() {
+    byte j, e, s;
+    bit w;
+    byte n = NREASSIGN;
+    end:
+    do
+    :: n > 0 ->
+        atomic {
+            n--;
+            select(j : 1 .. N*NJOBS);           //any job, at any moment
+            w = 1 - (j-1)/NJOBS                 //the worker that does NOT have it (N = 2)
+        };
+        leader2database ! REASSIGN, j, w;
+        if
+        :: database2leader ? REASSIGNED, eval(j), e, s -> leader2worker[w] ! j, e, s
+        :: database2leader ? NOT_NEEDED, eval(j), _, _ -> skip    //job already succeeded
+        fi
+    od
+}
+
 proctype database() {
-    bit id;
+    bit id, w;
     byte token = 0; //highest token number of the database
     byte t_num; //received token
     byte write_counter; //track number of current write
-    byte j, st;         //job number and job state carried by the message
+    byte j, st, e;      //job number, job state and epoch carried by the message
     end:
     do
 
-        :: worker2database ? WRITE, id, t_num, j, st ->
-                if  //SREQ-LM-1b
-                    :: t_num < token -> database2worker ! REJECT, id, t_num
-                    :: else -> database2worker ! ACCEPT, id, t_num; write_counter++; assert(write_counter <= 1)
+        :: worker2database ? WRITE, id, t_num, j, st, e ->
+                if
+                    :: !EPOCH_OK(j, e) -> database2worker ! STALE, id, t_num   //job was reassigned
+                    :: EPOCH_OK(j, e) && t_num < token -> database2worker ! REJECT, id, t_num  //SREQ-LM-1b
+                    :: EPOCH_OK(j, e) && t_num >= token ->
+                            database2worker ! ACCEPT, id, t_num; write_counter++; assert(write_counter <= 1)
                 fi
-        //SREQ-LM-1a, SREQ-LM-3: the record changes only when the write completes
-        :: worker2database ? DONE, id, t_num, j, st ->
+
+        //reassignment from the leader: raise the epoch, hand back the current state
+        :: leader2database ? REASSIGN, j, w ->
                 atomic {
-                    assert(token < t_num);
-                    //SREQ-LM-2a, checked before the record is overwritten:
-                    // assert(db[j].j_state == 0 || db[j].owner == id);  //same owner as the previous write or if j_state == 0 then no owner yet
-                    assert(st >= db[j].j_state);                      //job state never moves backward
-                    db[j].j_num = j;
-                    db[j].j_state = st;
-                    db[j].owner = id;
-                    token = t_num;
-                    write_counter--
+                    if
+                    :: db[j].j_state == SUCCEEDED -> database2leader ! NOT_NEEDED, j, 0, 0
+                    :: else ->
+                            db[j].epoch++;
+                            db[j].assignee = w;
+                            database2leader ! REASSIGNED, j, db[j].epoch, db[j].j_state
+                    fi
+                }
+
+        //SREQ-LM-1a, SREQ-LM-3: the record changes only when the write completes
+        :: worker2database ? DONE, id, t_num, j, st, e ->
+                atomic {
+                    write_counter--;
+                    if
+                    :: !EPOCH_OK(j, e) -> skip     //reassigned during the write: discard, token not raised
+                    :: else ->
+                        assert(token < t_num);
+                        //SREQ-LM-2a, checked before the record is overwritten:
+                        assert(id == db[j].assignee);                 //only the current assignee writes
+                        assert(st >= db[j].j_state);                  //job state never moves backward
+                        db[j].j_num = j;
+                        db[j].j_state = st;
+                        db[j].owner = id;
+                        token = t_num
+                    fi
                 }
     od
 
@@ -162,11 +229,20 @@ proctype database() {
 
 
 init {
+    byte j;
     atomic {
+        //static initial assignment: W0 has jobs 1..3, W1 has jobs 4..6, epoch 1
+        for (j : 1 .. N*NJOBS) {
+            db[j].j_num = j;
+            db[j].assignee = (j-1)/NJOBS;
+            db[j].epoch = 1;
+            db[j].owner = NONE
+        }
         run worker(0);
         run worker(1);
         run lock_manager();
         run database();
+        run leader();
     }
 }
 
@@ -188,7 +264,7 @@ init {
         => W1 write will only overwrite the same data
         - Now if W2 continue on with P_num = 1, even before W1 write
         => W1 write will only overwrite the same data
-        
+
     Thus granting access based on different P_num although T_num is less than database is pointless and redundant.
 */
 
