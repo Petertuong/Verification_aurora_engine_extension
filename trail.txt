@@ -1,0 +1,3318 @@
+Starting worker with pid 1
+  1:	proc  0 (:init::1) lock.pml:166 (state 1)	[(run worker(0))]
+Starting worker with pid 2
+  2:	proc  0 (:init::1) lock.pml:167 (state 2)	[(run worker(1))]
+Starting lock_manager with pid 3
+  3:	proc  0 (:init::1) lock.pml:168 (state 3)	[(run lock_manager())]
+Starting database with pid 4
+  4:	proc  0 (:init::1) lock.pml:169 (state 4)	[(run database())]
+  5:	proc  2 (worker:1) lock.pml:53 (state 1)	[k = 1]
+		worker(2):k = 1
+  6:	proc  2 (worker:1) lock.pml:53 (state 4)	[goto :b0]
+  6:	proc  2 (worker:1) lock.pml:53 (state 8)	[jobs[0] = k]
+		worker(2):jobs[0] = 1
+		worker(2):jobs[1] = 0
+		worker(2):jobs[2] = 0
+  6:	proc  2 (worker:1) lock.pml:54 (state 9)	[k = (jobs[0]+1)]
+		worker(2):k = 2
+		worker(2):jobs[0] = 1
+		worker(2):jobs[1] = 0
+		worker(2):jobs[2] = 0
+  7:	proc  2 (worker:1) lock.pml:54 (state 12)	[goto :b1]
+  7:	proc  2 (worker:1) lock.pml:54 (state 16)	[jobs[1] = k]
+		worker(2):jobs[0] = 1
+		worker(2):jobs[1] = 2
+		worker(2):jobs[2] = 0
+  7:	proc  2 (worker:1) lock.pml:55 (state 17)	[k = (jobs[1]+1)]
+		worker(2):k = 3
+		worker(2):jobs[0] = 1
+		worker(2):jobs[1] = 2
+		worker(2):jobs[2] = 0
+  8:	proc  2 (worker:1) lock.pml:55 (state 20)	[goto :b2]
+  9:	proc  2 (worker:1) lock.pml:55 (state 23)	[break]
+ 10:	proc  2 (worker:1) lock.pml:55 (state 24)	[jobs[2] = k]
+		worker(2):jobs[0] = 1
+		worker(2):jobs[1] = 2
+		worker(2):jobs[2] = 3
+ 10:	proc  2 (worker:1) lock.pml:59 (state 26)	[k = 0]
+		worker(2):k = 0
+		worker(2):jobs[0] = 1
+		worker(2):jobs[1] = 2
+		worker(2):jobs[2] = 3
+ 11:	proc  2 (worker:1) lock.pml:59 (state 27)	[((k<=(3-1)))]
+ 11:	proc  2 (worker:1) lock.pml:60 (state 28)	[st = 1]
+		worker(2):st = 1
+ 12:	proc  2 (worker:1) lock.pml:63 (state 31)	[else]
+ 13:	proc  1 (worker:1) lock.pml:53 (state 1)	[k = 1]
+		worker(1):k = 1
+ 14:	proc  1 (worker:1) lock.pml:53 (state 4)	[goto :b0]
+ 14:	proc  1 (worker:1) lock.pml:53 (state 8)	[jobs[0] = k]
+		worker(1):jobs[0] = 1
+		worker(1):jobs[1] = 0
+		worker(1):jobs[2] = 0
+ 14:	proc  1 (worker:1) lock.pml:54 (state 9)	[k = (jobs[0]+1)]
+		worker(1):k = 2
+		worker(1):jobs[0] = 1
+		worker(1):jobs[1] = 0
+		worker(1):jobs[2] = 0
+ 15:	proc  1 (worker:1) lock.pml:54 (state 12)	[goto :b1]
+ 15:	proc  1 (worker:1) lock.pml:54 (state 16)	[jobs[1] = k]
+		worker(1):jobs[0] = 1
+		worker(1):jobs[1] = 2
+		worker(1):jobs[2] = 0
+ 15:	proc  1 (worker:1) lock.pml:55 (state 17)	[k = (jobs[1]+1)]
+		worker(1):k = 3
+		worker(1):jobs[0] = 1
+		worker(1):jobs[1] = 2
+		worker(1):jobs[2] = 0
+ 16:	proc  1 (worker:1) lock.pml:55 (state 20)	[goto :b2]
+ 17:	proc  1 (worker:1) lock.pml:55 (state 23)	[break]
+ 18:	proc  1 (worker:1) lock.pml:55 (state 24)	[jobs[2] = k]
+		worker(1):jobs[0] = 1
+		worker(1):jobs[1] = 2
+		worker(1):jobs[2] = 3
+ 18:	proc  1 (worker:1) lock.pml:59 (state 26)	[k = 0]
+		worker(1):k = 0
+		worker(1):jobs[0] = 1
+		worker(1):jobs[1] = 2
+		worker(1):jobs[2] = 3
+ 19:	proc  1 (worker:1) lock.pml:59 (state 27)	[((k<=(3-1)))]
+ 19:	proc  1 (worker:1) lock.pml:60 (state 28)	[st = 1]
+		worker(1):st = 1
+ 20:	proc  1 (worker:1) lock.pml:63 (state 31)	[else]
+ 21:	proc  2 (worker:1) lock.pml:66 Send REQUEST,1	-> queue 1 (worker2lock)
+ 21:	proc  2 (worker:1) lock.pml:66 (state 32)	[worker2lock!REQUEST,wid]
+		queue 1 (worker2lock): [REQUEST,1]
+ 21:	proc  2 (worker:1) lock.pml:67 (state 33)	[want[wid] = 1]
+		queue 1 (worker2lock): [REQUEST,1]
+		want[0] = 0
+		want[1] = 1
+ 21:	proc  2 (worker:1) lock.pml:69 (state 35)	[ok = 0]
+		queue 1 (worker2lock): [REQUEST,1]
+		want[0] = 0
+		want[1] = 1
+		worker(2):ok = 0
+ 22:	proc  3 (lock_manager:1) lock.pml:106 (state 1)	[worker2lock?REQUEST,id]
+		queue 1 (worker2lock): 
+		lock_manager(3):id = 1
+ 23:	proc  3 (lock_manager:1) lock.pml:106 Send 1	-> queue 2 (queue)
+ 23:	proc  3 (lock_manager:1) lock.pml:106 (state 2)	[queue!id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): [1]
+ 24:	proc  3 (lock_manager:1) lock.pml:108 (state 3)	[((nempty(queue)&&(holder==255)))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): [1]
+ 25:	proc  3 (lock_manager:1) lock.pml:109 (state 4)	[queue?id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		lock_manager(3):id = 1
+ 26:	proc  3 (lock_manager:1) lock.pml:110 (state 5)	[holder = id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		lock_manager(3):holder = 1
+ 27:	proc  3 (lock_manager:1) lock.pml:111 (state 6)	[lock_held[holder] = 1]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		lock_held[0] = 0
+		lock_held[1] = 1
+ 28:	proc  3 (lock_manager:1) lock.pml:112 Send GRANT,1	-> queue 4 (lock2worker[1])
+ 28:	proc  3 (lock_manager:1) lock.pml:112 (state 7)	[lock2worker[id]!GRANT,token]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,1]
+ 29:	proc  3 (lock_manager:1) lock.pml:113 (state 8)	[token = (token+1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,1]
+		lock_manager(3):token = 2
+ 30:	proc  3 (lock_manager:1) lock.pml:114 (state 9)	[assert((lock_held[0]!=lock_held[1]))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,1]
+ 31:	proc  2 (worker:1) lock.pml:72 (state 36)	[lock2worker[wid]?GRANT,t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		worker(2):t_num = 1
+ 32:	proc  2 (worker:1) lock.pml:73 (state 37)	[want[wid] = 0]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		want[0] = 0
+		want[1] = 0
+ 33:	proc  2 (worker:1) lock.pml:75 Send WRITE,1,1,1,DONE	-> queue 5 (worker2database)
+ 33:	proc  2 (worker:1) lock.pml:75 (state 38)	[worker2database!WRITE,wid,t_num,jobs[k],st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [WRITE,1,1,1,DONE]
+ 34:	proc  4 (database:1) lock.pml:141 (state 1)	[worker2database?WRITE,id,t_num,j,st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		database(4):st = 1
+		database(4):j = 1
+		database(4):t_num = 1
+		database(4):id = 1
+ 35:	proc  4 (database:1) lock.pml:144 (state 4)	[else]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+ 36:	proc  4 (database:1) lock.pml:144 Send ACCEPT,1,1	-> queue 6 (database2worker)
+ 36:	proc  4 (database:1) lock.pml:144 (state 5)	[database2worker!ACCEPT,id,t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,1]
+ 37:	proc  4 (database:1) lock.pml:144 (state 6)	[write_counter = (write_counter+1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,1]
+		database(4):write_counter = 1
+ 37:	proc  4 (database:1) lock.pml:144 (state 7)	[assert((write_counter<=1))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,1]
+		database(4):write_counter = 1
+ 38:	proc  2 (worker:1) lock.pml:79 (state 39)	[database2worker?ACCEPT,eval(wid),eval(t_num)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+              1: Enter critical section, job 1 state 1
+ 39:	proc  2 (worker:1) lock.pml:80 (state 40)	[printf('%d: Enter critical section, job %d state %d\\n',wid,jobs[k],st)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 40:	proc  2 (worker:1) lock.pml:81 Send DONE,1,1,1,DONE	-> queue 5 (worker2database)
+ 40:	proc  2 (worker:1) lock.pml:81 (state 41)	[worker2database!DONE,wid,t_num,jobs[k],st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [DONE,1,1,1,DONE]
+		queue 6 (database2worker): 
+ 41:	proc  2 (worker:1) lock.pml:82 (state 42)	[ok = 1]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [DONE,1,1,1,DONE]
+		queue 6 (database2worker): 
+		worker(2):ok = 1
+ 42:	proc  4 (database:1) lock.pml:147 (state 10)	[worker2database?DONE,id,t_num,j,st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):st = 1
+		database(4):j = 1
+		database(4):t_num = 1
+		database(4):id = 1
+ 43:	proc  4 (database:1) lock.pml:149 (state 11)	[assert((token<t_num))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 43:	proc  4 (database:1) lock.pml:152 (state 12)	[assert((st>=db[j].j_state))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 43:	proc  4 (database:1) lock.pml:153 (state 13)	[db[j].j_num = j]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 43:	proc  4 (database:1) lock.pml:154 (state 14)	[db[j].j_state = st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 43:	proc  4 (database:1) lock.pml:155 (state 15)	[db[j].owner = id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 43:	proc  4 (database:1) lock.pml:156 (state 16)	[token = t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):token = 1
+ 43:	proc  4 (database:1) lock.pml:157 (state 17)	[write_counter = (write_counter-1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):write_counter = 0
+		database(4):token = 1
+ 44:	proc  2 (worker:1) lock.pml:86 Send RELEASE,1	-> queue 1 (worker2lock)
+ 44:	proc  2 (worker:1) lock.pml:86 (state 47)	[worker2lock!RELEASE,wid]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 45:	proc  2 (worker:1) lock.pml:93 (state 54)	[(ok)]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 45:	proc  2 (worker:1) lock.pml:93 (state 55)	[st = (st+1)]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):st = 2
+ 46:	proc  2 (worker:1) lock.pml:63 (state 31)	[else]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 47:	proc  3 (lock_manager:1) lock.pml:117 (state 10)	[worker2lock?RELEASE,id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+ 48:	proc  3 (lock_manager:1) lock.pml:119 (state 11)	[((id==holder))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 49:	proc  3 (lock_manager:1) lock.pml:119 (state 12)	[lock_held[holder] = 0]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_held[0] = 0
+		lock_held[1] = 0
+ 50:	proc  3 (lock_manager:1) lock.pml:119 (state 13)	[holder = 255]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):holder = 255
+ 51:	proc  2 (worker:1) lock.pml:66 Send REQUEST,1	-> queue 1 (worker2lock)
+ 51:	proc  2 (worker:1) lock.pml:66 (state 32)	[worker2lock!REQUEST,wid]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 51:	proc  2 (worker:1) lock.pml:67 (state 33)	[want[wid] = 1]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 1
+ 51:	proc  2 (worker:1) lock.pml:69 (state 35)	[ok = 0]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 1
+		worker(2):ok = 0
+ 52:	proc  3 (lock_manager:1) lock.pml:106 (state 1)	[worker2lock?REQUEST,id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+ 53:	proc  3 (lock_manager:1) lock.pml:106 Send 1	-> queue 2 (queue)
+ 53:	proc  3 (lock_manager:1) lock.pml:106 (state 2)	[queue!id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): [1]
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 54:	proc  3 (lock_manager:1) lock.pml:108 (state 3)	[((nempty(queue)&&(holder==255)))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): [1]
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 55:	proc  3 (lock_manager:1) lock.pml:109 (state 4)	[queue?id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+ 56:	proc  3 (lock_manager:1) lock.pml:110 (state 5)	[holder = id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):holder = 1
+ 57:	proc  3 (lock_manager:1) lock.pml:111 (state 6)	[lock_held[holder] = 1]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_held[0] = 0
+		lock_held[1] = 1
+ 58:	proc  3 (lock_manager:1) lock.pml:112 Send GRANT,2	-> queue 4 (lock2worker[1])
+ 58:	proc  3 (lock_manager:1) lock.pml:112 (state 7)	[lock2worker[id]!GRANT,token]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,2]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 59:	proc  3 (lock_manager:1) lock.pml:113 (state 8)	[token = (token+1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,2]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):token = 3
+ 60:	proc  3 (lock_manager:1) lock.pml:114 (state 9)	[assert((lock_held[0]!=lock_held[1]))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,2]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 61:	proc  2 (worker:1) lock.pml:72 (state 36)	[lock2worker[wid]?GRANT,t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):t_num = 2
+ 62:	proc  2 (worker:1) lock.pml:73 (state 37)	[want[wid] = 0]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 0
+ 63:	proc  2 (worker:1) lock.pml:75 Send WRITE,1,2,1,REJECT	-> queue 5 (worker2database)
+ 63:	proc  2 (worker:1) lock.pml:75 (state 38)	[worker2database!WRITE,wid,t_num,jobs[k],st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [WRITE,1,2,1,REJECT]
+		queue 6 (database2worker): 
+ 64:	proc  4 (database:1) lock.pml:141 (state 1)	[worker2database?WRITE,id,t_num,j,st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):st = 2
+		database(4):j = 1
+		database(4):t_num = 2
+		database(4):id = 1
+ 65:	proc  4 (database:1) lock.pml:144 (state 4)	[else]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 66:	proc  4 (database:1) lock.pml:144 Send ACCEPT,1,2	-> queue 6 (database2worker)
+ 66:	proc  4 (database:1) lock.pml:144 (state 5)	[database2worker!ACCEPT,id,t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,2]
+ 67:	proc  4 (database:1) lock.pml:144 (state 6)	[write_counter = (write_counter+1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,2]
+		database(4):write_counter = 1
+ 67:	proc  4 (database:1) lock.pml:144 (state 7)	[assert((write_counter<=1))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,2]
+		database(4):write_counter = 1
+ 68:	proc  2 (worker:1) lock.pml:79 (state 39)	[database2worker?ACCEPT,eval(wid),eval(t_num)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+              1: Enter critical section, job 1 state 2
+ 69:	proc  2 (worker:1) lock.pml:80 (state 40)	[printf('%d: Enter critical section, job %d state %d\\n',wid,jobs[k],st)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 70:	proc  2 (worker:1) lock.pml:81 Send DONE,1,2,1,REJECT	-> queue 5 (worker2database)
+ 70:	proc  2 (worker:1) lock.pml:81 (state 41)	[worker2database!DONE,wid,t_num,jobs[k],st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [DONE,1,2,1,REJECT]
+		queue 6 (database2worker): 
+ 71:	proc  2 (worker:1) lock.pml:82 (state 42)	[ok = 1]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [DONE,1,2,1,REJECT]
+		queue 6 (database2worker): 
+		worker(2):ok = 1
+ 72:	proc  4 (database:1) lock.pml:147 (state 10)	[worker2database?DONE,id,t_num,j,st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):st = 2
+		database(4):j = 1
+		database(4):t_num = 2
+		database(4):id = 1
+ 73:	proc  4 (database:1) lock.pml:149 (state 11)	[assert((token<t_num))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 73:	proc  4 (database:1) lock.pml:152 (state 12)	[assert((st>=db[j].j_state))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 73:	proc  4 (database:1) lock.pml:153 (state 13)	[db[j].j_num = j]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 73:	proc  4 (database:1) lock.pml:154 (state 14)	[db[j].j_state = st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 73:	proc  4 (database:1) lock.pml:155 (state 15)	[db[j].owner = id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 73:	proc  4 (database:1) lock.pml:156 (state 16)	[token = t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):token = 2
+ 73:	proc  4 (database:1) lock.pml:157 (state 17)	[write_counter = (write_counter-1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):write_counter = 0
+		database(4):token = 2
+ 74:	proc  2 (worker:1) lock.pml:86 Send RELEASE,1	-> queue 1 (worker2lock)
+ 74:	proc  2 (worker:1) lock.pml:86 (state 47)	[worker2lock!RELEASE,wid]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 75:	proc  2 (worker:1) lock.pml:93 (state 54)	[(ok)]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 75:	proc  2 (worker:1) lock.pml:93 (state 55)	[st = (st+1)]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):st = 3
+ 76:	proc  2 (worker:1) lock.pml:63 (state 31)	[else]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 77:	proc  3 (lock_manager:1) lock.pml:117 (state 10)	[worker2lock?RELEASE,id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+ 78:	proc  3 (lock_manager:1) lock.pml:119 (state 11)	[((id==holder))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 79:	proc  3 (lock_manager:1) lock.pml:119 (state 12)	[lock_held[holder] = 0]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_held[0] = 0
+		lock_held[1] = 0
+ 80:	proc  3 (lock_manager:1) lock.pml:119 (state 13)	[holder = 255]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):holder = 255
+ 81:	proc  2 (worker:1) lock.pml:66 Send REQUEST,1	-> queue 1 (worker2lock)
+ 81:	proc  2 (worker:1) lock.pml:66 (state 32)	[worker2lock!REQUEST,wid]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 81:	proc  2 (worker:1) lock.pml:67 (state 33)	[want[wid] = 1]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 1
+ 81:	proc  2 (worker:1) lock.pml:69 (state 35)	[ok = 0]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 1
+		worker(2):ok = 0
+ 82:	proc  3 (lock_manager:1) lock.pml:106 (state 1)	[worker2lock?REQUEST,id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+ 83:	proc  3 (lock_manager:1) lock.pml:106 Send 1	-> queue 2 (queue)
+ 83:	proc  3 (lock_manager:1) lock.pml:106 (state 2)	[queue!id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): [1]
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 84:	proc  3 (lock_manager:1) lock.pml:108 (state 3)	[((nempty(queue)&&(holder==255)))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): [1]
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 85:	proc  3 (lock_manager:1) lock.pml:109 (state 4)	[queue?id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+ 86:	proc  3 (lock_manager:1) lock.pml:110 (state 5)	[holder = id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):holder = 1
+ 87:	proc  3 (lock_manager:1) lock.pml:111 (state 6)	[lock_held[holder] = 1]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_held[0] = 0
+		lock_held[1] = 1
+ 88:	proc  3 (lock_manager:1) lock.pml:112 Send GRANT,3	-> queue 4 (lock2worker[1])
+ 88:	proc  3 (lock_manager:1) lock.pml:112 (state 7)	[lock2worker[id]!GRANT,token]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,3]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 89:	proc  3 (lock_manager:1) lock.pml:113 (state 8)	[token = (token+1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,3]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):token = 4
+ 90:	proc  3 (lock_manager:1) lock.pml:114 (state 9)	[assert((lock_held[0]!=lock_held[1]))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,3]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 91:	proc  2 (worker:1) lock.pml:72 (state 36)	[lock2worker[wid]?GRANT,t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):t_num = 3
+ 92:	proc  2 (worker:1) lock.pml:73 (state 37)	[want[wid] = 0]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 0
+ 93:	proc  2 (worker:1) lock.pml:75 Send WRITE,1,3,1,ACCEPT	-> queue 5 (worker2database)
+ 93:	proc  2 (worker:1) lock.pml:75 (state 38)	[worker2database!WRITE,wid,t_num,jobs[k],st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [WRITE,1,3,1,ACCEPT]
+		queue 6 (database2worker): 
+ 94:	proc  4 (database:1) lock.pml:141 (state 1)	[worker2database?WRITE,id,t_num,j,st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):st = 3
+		database(4):j = 1
+		database(4):t_num = 3
+		database(4):id = 1
+ 95:	proc  4 (database:1) lock.pml:144 (state 4)	[else]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+ 96:	proc  4 (database:1) lock.pml:144 Send ACCEPT,1,3	-> queue 6 (database2worker)
+ 96:	proc  4 (database:1) lock.pml:144 (state 5)	[database2worker!ACCEPT,id,t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,3]
+ 97:	proc  4 (database:1) lock.pml:144 (state 6)	[write_counter = (write_counter+1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,3]
+		database(4):write_counter = 1
+ 97:	proc  4 (database:1) lock.pml:144 (state 7)	[assert((write_counter<=1))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,3]
+		database(4):write_counter = 1
+ 98:	proc  2 (worker:1) lock.pml:79 (state 39)	[database2worker?ACCEPT,eval(wid),eval(t_num)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+              1: Enter critical section, job 1 state 3
+ 99:	proc  2 (worker:1) lock.pml:80 (state 40)	[printf('%d: Enter critical section, job %d state %d\\n',wid,jobs[k],st)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+100:	proc  2 (worker:1) lock.pml:81 Send DONE,1,3,1,ACCEPT	-> queue 5 (worker2database)
+100:	proc  2 (worker:1) lock.pml:81 (state 41)	[worker2database!DONE,wid,t_num,jobs[k],st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [DONE,1,3,1,ACCEPT]
+		queue 6 (database2worker): 
+101:	proc  2 (worker:1) lock.pml:82 (state 42)	[ok = 1]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [DONE,1,3,1,ACCEPT]
+		queue 6 (database2worker): 
+		worker(2):ok = 1
+102:	proc  4 (database:1) lock.pml:147 (state 10)	[worker2database?DONE,id,t_num,j,st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):st = 3
+		database(4):j = 1
+		database(4):t_num = 3
+		database(4):id = 1
+103:	proc  4 (database:1) lock.pml:149 (state 11)	[assert((token<t_num))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+103:	proc  4 (database:1) lock.pml:152 (state 12)	[assert((st>=db[j].j_state))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+103:	proc  4 (database:1) lock.pml:153 (state 13)	[db[j].j_num = j]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+103:	proc  4 (database:1) lock.pml:154 (state 14)	[db[j].j_state = st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+103:	proc  4 (database:1) lock.pml:155 (state 15)	[db[j].owner = id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+103:	proc  4 (database:1) lock.pml:156 (state 16)	[token = t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):token = 3
+103:	proc  4 (database:1) lock.pml:157 (state 17)	[write_counter = (write_counter-1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):write_counter = 0
+		database(4):token = 3
+104:	proc  2 (worker:1) lock.pml:86 Send RELEASE,1	-> queue 1 (worker2lock)
+104:	proc  2 (worker:1) lock.pml:86 (state 47)	[worker2lock!RELEASE,wid]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+105:	proc  2 (worker:1) lock.pml:93 (state 54)	[(ok)]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+105:	proc  2 (worker:1) lock.pml:93 (state 55)	[st = (st+1)]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):st = 4
+106:	proc  2 (worker:1) lock.pml:62 (state 29)	[((st>3))]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+106:	proc  2 (worker:1) lock.pml:59 (state 63)	[k = (k+1)]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):k = 1
+107:	proc  2 (worker:1) lock.pml:59 (state 27)	[((k<=(3-1)))]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+107:	proc  2 (worker:1) lock.pml:60 (state 28)	[st = 1]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):st = 1
+108:	proc  2 (worker:1) lock.pml:63 (state 31)	[else]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+109:	proc  3 (lock_manager:1) lock.pml:117 (state 10)	[worker2lock?RELEASE,id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+110:	proc  3 (lock_manager:1) lock.pml:119 (state 11)	[((id==holder))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+111:	proc  3 (lock_manager:1) lock.pml:119 (state 12)	[lock_held[holder] = 0]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_held[0] = 0
+		lock_held[1] = 0
+112:	proc  3 (lock_manager:1) lock.pml:119 (state 13)	[holder = 255]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):holder = 255
+113:	proc  2 (worker:1) lock.pml:66 Send REQUEST,1	-> queue 1 (worker2lock)
+113:	proc  2 (worker:1) lock.pml:66 (state 32)	[worker2lock!REQUEST,wid]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+113:	proc  2 (worker:1) lock.pml:67 (state 33)	[want[wid] = 1]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 1
+113:	proc  2 (worker:1) lock.pml:69 (state 35)	[ok = 0]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 1
+		worker(2):ok = 0
+114:	proc  3 (lock_manager:1) lock.pml:106 (state 1)	[worker2lock?REQUEST,id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+115:	proc  3 (lock_manager:1) lock.pml:106 Send 1	-> queue 2 (queue)
+115:	proc  3 (lock_manager:1) lock.pml:106 (state 2)	[queue!id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): [1]
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+116:	proc  3 (lock_manager:1) lock.pml:108 (state 3)	[((nempty(queue)&&(holder==255)))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): [1]
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+117:	proc  3 (lock_manager:1) lock.pml:109 (state 4)	[queue?id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+118:	proc  3 (lock_manager:1) lock.pml:110 (state 5)	[holder = id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):holder = 1
+119:	proc  3 (lock_manager:1) lock.pml:111 (state 6)	[lock_held[holder] = 1]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_held[0] = 0
+		lock_held[1] = 1
+120:	proc  3 (lock_manager:1) lock.pml:112 Send GRANT,4	-> queue 4 (lock2worker[1])
+120:	proc  3 (lock_manager:1) lock.pml:112 (state 7)	[lock2worker[id]!GRANT,token]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,4]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+121:	proc  3 (lock_manager:1) lock.pml:113 (state 8)	[token = (token+1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,4]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):token = 5
+122:	proc  3 (lock_manager:1) lock.pml:114 (state 9)	[assert((lock_held[0]!=lock_held[1]))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,4]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+123:	proc  2 (worker:1) lock.pml:72 (state 36)	[lock2worker[wid]?GRANT,t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):t_num = 4
+124:	proc  2 (worker:1) lock.pml:73 (state 37)	[want[wid] = 0]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 0
+125:	proc  2 (worker:1) lock.pml:75 Send WRITE,1,4,2,DONE	-> queue 5 (worker2database)
+125:	proc  2 (worker:1) lock.pml:75 (state 38)	[worker2database!WRITE,wid,t_num,jobs[k],st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [WRITE,1,4,2,DONE]
+		queue 6 (database2worker): 
+126:	proc  4 (database:1) lock.pml:141 (state 1)	[worker2database?WRITE,id,t_num,j,st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):st = 1
+		database(4):j = 2
+		database(4):t_num = 4
+		database(4):id = 1
+127:	proc  4 (database:1) lock.pml:144 (state 4)	[else]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+128:	proc  4 (database:1) lock.pml:144 Send ACCEPT,1,4	-> queue 6 (database2worker)
+128:	proc  4 (database:1) lock.pml:144 (state 5)	[database2worker!ACCEPT,id,t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,4]
+129:	proc  4 (database:1) lock.pml:144 (state 6)	[write_counter = (write_counter+1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,4]
+		database(4):write_counter = 1
+129:	proc  4 (database:1) lock.pml:144 (state 7)	[assert((write_counter<=1))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,4]
+		database(4):write_counter = 1
+130:	proc  2 (worker:1) lock.pml:79 (state 39)	[database2worker?ACCEPT,eval(wid),eval(t_num)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+              1: Enter critical section, job 2 state 1
+131:	proc  2 (worker:1) lock.pml:80 (state 40)	[printf('%d: Enter critical section, job %d state %d\\n',wid,jobs[k],st)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+132:	proc  2 (worker:1) lock.pml:81 Send DONE,1,4,2,DONE	-> queue 5 (worker2database)
+132:	proc  2 (worker:1) lock.pml:81 (state 41)	[worker2database!DONE,wid,t_num,jobs[k],st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [DONE,1,4,2,DONE]
+		queue 6 (database2worker): 
+133:	proc  2 (worker:1) lock.pml:82 (state 42)	[ok = 1]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [DONE,1,4,2,DONE]
+		queue 6 (database2worker): 
+		worker(2):ok = 1
+134:	proc  4 (database:1) lock.pml:147 (state 10)	[worker2database?DONE,id,t_num,j,st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):st = 1
+		database(4):j = 2
+		database(4):t_num = 4
+		database(4):id = 1
+135:	proc  4 (database:1) lock.pml:149 (state 11)	[assert((token<t_num))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+135:	proc  4 (database:1) lock.pml:152 (state 12)	[assert((st>=db[j].j_state))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+135:	proc  4 (database:1) lock.pml:153 (state 13)	[db[j].j_num = j]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+135:	proc  4 (database:1) lock.pml:154 (state 14)	[db[j].j_state = st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+135:	proc  4 (database:1) lock.pml:155 (state 15)	[db[j].owner = id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+135:	proc  4 (database:1) lock.pml:156 (state 16)	[token = t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):token = 4
+135:	proc  4 (database:1) lock.pml:157 (state 17)	[write_counter = (write_counter-1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):write_counter = 0
+		database(4):token = 4
+136:	proc  2 (worker:1) lock.pml:86 Send RELEASE,1	-> queue 1 (worker2lock)
+136:	proc  2 (worker:1) lock.pml:86 (state 47)	[worker2lock!RELEASE,wid]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+137:	proc  2 (worker:1) lock.pml:93 (state 54)	[(ok)]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+137:	proc  2 (worker:1) lock.pml:93 (state 55)	[st = (st+1)]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):st = 2
+138:	proc  2 (worker:1) lock.pml:63 (state 31)	[else]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+139:	proc  3 (lock_manager:1) lock.pml:117 (state 10)	[worker2lock?RELEASE,id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+140:	proc  3 (lock_manager:1) lock.pml:119 (state 11)	[((id==holder))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+141:	proc  3 (lock_manager:1) lock.pml:119 (state 12)	[lock_held[holder] = 0]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_held[0] = 0
+		lock_held[1] = 0
+142:	proc  3 (lock_manager:1) lock.pml:119 (state 13)	[holder = 255]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):holder = 255
+143:	proc  2 (worker:1) lock.pml:66 Send REQUEST,1	-> queue 1 (worker2lock)
+143:	proc  2 (worker:1) lock.pml:66 (state 32)	[worker2lock!REQUEST,wid]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+143:	proc  2 (worker:1) lock.pml:67 (state 33)	[want[wid] = 1]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 1
+143:	proc  2 (worker:1) lock.pml:69 (state 35)	[ok = 0]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 1
+		worker(2):ok = 0
+144:	proc  3 (lock_manager:1) lock.pml:106 (state 1)	[worker2lock?REQUEST,id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+145:	proc  3 (lock_manager:1) lock.pml:106 Send 1	-> queue 2 (queue)
+145:	proc  3 (lock_manager:1) lock.pml:106 (state 2)	[queue!id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): [1]
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+146:	proc  3 (lock_manager:1) lock.pml:108 (state 3)	[((nempty(queue)&&(holder==255)))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): [1]
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+147:	proc  3 (lock_manager:1) lock.pml:109 (state 4)	[queue?id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+148:	proc  3 (lock_manager:1) lock.pml:110 (state 5)	[holder = id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):holder = 1
+149:	proc  3 (lock_manager:1) lock.pml:111 (state 6)	[lock_held[holder] = 1]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_held[0] = 0
+		lock_held[1] = 1
+150:	proc  3 (lock_manager:1) lock.pml:112 Send GRANT,5	-> queue 4 (lock2worker[1])
+150:	proc  3 (lock_manager:1) lock.pml:112 (state 7)	[lock2worker[id]!GRANT,token]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,5]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+151:	proc  3 (lock_manager:1) lock.pml:113 (state 8)	[token = (token+1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,5]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):token = 6
+152:	proc  3 (lock_manager:1) lock.pml:114 (state 9)	[assert((lock_held[0]!=lock_held[1]))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,5]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+153:	proc  2 (worker:1) lock.pml:72 (state 36)	[lock2worker[wid]?GRANT,t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):t_num = 5
+154:	proc  2 (worker:1) lock.pml:73 (state 37)	[want[wid] = 0]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 0
+155:	proc  2 (worker:1) lock.pml:75 Send WRITE,1,5,2,REJECT	-> queue 5 (worker2database)
+155:	proc  2 (worker:1) lock.pml:75 (state 38)	[worker2database!WRITE,wid,t_num,jobs[k],st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [WRITE,1,5,2,REJECT]
+		queue 6 (database2worker): 
+156:	proc  4 (database:1) lock.pml:141 (state 1)	[worker2database?WRITE,id,t_num,j,st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):st = 2
+		database(4):j = 2
+		database(4):t_num = 5
+		database(4):id = 1
+157:	proc  4 (database:1) lock.pml:144 (state 4)	[else]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+158:	proc  4 (database:1) lock.pml:144 Send ACCEPT,1,5	-> queue 6 (database2worker)
+158:	proc  4 (database:1) lock.pml:144 (state 5)	[database2worker!ACCEPT,id,t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,5]
+159:	proc  4 (database:1) lock.pml:144 (state 6)	[write_counter = (write_counter+1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,5]
+		database(4):write_counter = 1
+159:	proc  4 (database:1) lock.pml:144 (state 7)	[assert((write_counter<=1))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,5]
+		database(4):write_counter = 1
+160:	proc  2 (worker:1) lock.pml:79 (state 39)	[database2worker?ACCEPT,eval(wid),eval(t_num)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+              1: Enter critical section, job 2 state 2
+161:	proc  2 (worker:1) lock.pml:80 (state 40)	[printf('%d: Enter critical section, job %d state %d\\n',wid,jobs[k],st)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+162:	proc  2 (worker:1) lock.pml:81 Send DONE,1,5,2,REJECT	-> queue 5 (worker2database)
+162:	proc  2 (worker:1) lock.pml:81 (state 41)	[worker2database!DONE,wid,t_num,jobs[k],st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [DONE,1,5,2,REJECT]
+		queue 6 (database2worker): 
+163:	proc  2 (worker:1) lock.pml:82 (state 42)	[ok = 1]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [DONE,1,5,2,REJECT]
+		queue 6 (database2worker): 
+		worker(2):ok = 1
+164:	proc  4 (database:1) lock.pml:147 (state 10)	[worker2database?DONE,id,t_num,j,st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):st = 2
+		database(4):j = 2
+		database(4):t_num = 5
+		database(4):id = 1
+165:	proc  4 (database:1) lock.pml:149 (state 11)	[assert((token<t_num))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+165:	proc  4 (database:1) lock.pml:152 (state 12)	[assert((st>=db[j].j_state))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+165:	proc  4 (database:1) lock.pml:153 (state 13)	[db[j].j_num = j]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+165:	proc  4 (database:1) lock.pml:154 (state 14)	[db[j].j_state = st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+165:	proc  4 (database:1) lock.pml:155 (state 15)	[db[j].owner = id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+165:	proc  4 (database:1) lock.pml:156 (state 16)	[token = t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):token = 5
+165:	proc  4 (database:1) lock.pml:157 (state 17)	[write_counter = (write_counter-1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):write_counter = 0
+		database(4):token = 5
+166:	proc  2 (worker:1) lock.pml:86 Send RELEASE,1	-> queue 1 (worker2lock)
+166:	proc  2 (worker:1) lock.pml:86 (state 47)	[worker2lock!RELEASE,wid]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+167:	proc  2 (worker:1) lock.pml:93 (state 54)	[(ok)]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+167:	proc  2 (worker:1) lock.pml:93 (state 55)	[st = (st+1)]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):st = 3
+168:	proc  2 (worker:1) lock.pml:63 (state 31)	[else]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+169:	proc  3 (lock_manager:1) lock.pml:117 (state 10)	[worker2lock?RELEASE,id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+170:	proc  3 (lock_manager:1) lock.pml:119 (state 11)	[((id==holder))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+171:	proc  3 (lock_manager:1) lock.pml:119 (state 12)	[lock_held[holder] = 0]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_held[0] = 0
+		lock_held[1] = 0
+172:	proc  3 (lock_manager:1) lock.pml:119 (state 13)	[holder = 255]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):holder = 255
+173:	proc  2 (worker:1) lock.pml:66 Send REQUEST,1	-> queue 1 (worker2lock)
+173:	proc  2 (worker:1) lock.pml:66 (state 32)	[worker2lock!REQUEST,wid]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+173:	proc  2 (worker:1) lock.pml:67 (state 33)	[want[wid] = 1]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 1
+173:	proc  2 (worker:1) lock.pml:69 (state 35)	[ok = 0]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 1
+		worker(2):ok = 0
+174:	proc  3 (lock_manager:1) lock.pml:106 (state 1)	[worker2lock?REQUEST,id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+175:	proc  3 (lock_manager:1) lock.pml:106 Send 1	-> queue 2 (queue)
+175:	proc  3 (lock_manager:1) lock.pml:106 (state 2)	[queue!id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): [1]
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+176:	proc  3 (lock_manager:1) lock.pml:108 (state 3)	[((nempty(queue)&&(holder==255)))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): [1]
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+177:	proc  3 (lock_manager:1) lock.pml:109 (state 4)	[queue?id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+178:	proc  3 (lock_manager:1) lock.pml:110 (state 5)	[holder = id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):holder = 1
+179:	proc  3 (lock_manager:1) lock.pml:111 (state 6)	[lock_held[holder] = 1]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_held[0] = 0
+		lock_held[1] = 1
+180:	proc  3 (lock_manager:1) lock.pml:112 Send GRANT,6	-> queue 4 (lock2worker[1])
+180:	proc  3 (lock_manager:1) lock.pml:112 (state 7)	[lock2worker[id]!GRANT,token]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,6]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+181:	proc  3 (lock_manager:1) lock.pml:113 (state 8)	[token = (token+1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,6]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):token = 7
+182:	proc  3 (lock_manager:1) lock.pml:114 (state 9)	[assert((lock_held[0]!=lock_held[1]))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,6]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+183:	proc  2 (worker:1) lock.pml:72 (state 36)	[lock2worker[wid]?GRANT,t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):t_num = 6
+184:	proc  2 (worker:1) lock.pml:73 (state 37)	[want[wid] = 0]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 0
+185:	proc  2 (worker:1) lock.pml:75 Send WRITE,1,6,2,ACCEPT	-> queue 5 (worker2database)
+185:	proc  2 (worker:1) lock.pml:75 (state 38)	[worker2database!WRITE,wid,t_num,jobs[k],st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [WRITE,1,6,2,ACCEPT]
+		queue 6 (database2worker): 
+186:	proc  4 (database:1) lock.pml:141 (state 1)	[worker2database?WRITE,id,t_num,j,st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):st = 3
+		database(4):j = 2
+		database(4):t_num = 6
+		database(4):id = 1
+187:	proc  4 (database:1) lock.pml:144 (state 4)	[else]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+188:	proc  4 (database:1) lock.pml:144 Send ACCEPT,1,6	-> queue 6 (database2worker)
+188:	proc  4 (database:1) lock.pml:144 (state 5)	[database2worker!ACCEPT,id,t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,6]
+189:	proc  4 (database:1) lock.pml:144 (state 6)	[write_counter = (write_counter+1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,6]
+		database(4):write_counter = 1
+189:	proc  4 (database:1) lock.pml:144 (state 7)	[assert((write_counter<=1))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,6]
+		database(4):write_counter = 1
+190:	proc  2 (worker:1) lock.pml:79 (state 39)	[database2worker?ACCEPT,eval(wid),eval(t_num)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+              1: Enter critical section, job 2 state 3
+191:	proc  2 (worker:1) lock.pml:80 (state 40)	[printf('%d: Enter critical section, job %d state %d\\n',wid,jobs[k],st)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+192:	proc  2 (worker:1) lock.pml:81 Send DONE,1,6,2,ACCEPT	-> queue 5 (worker2database)
+192:	proc  2 (worker:1) lock.pml:81 (state 41)	[worker2database!DONE,wid,t_num,jobs[k],st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [DONE,1,6,2,ACCEPT]
+		queue 6 (database2worker): 
+193:	proc  2 (worker:1) lock.pml:82 (state 42)	[ok = 1]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [DONE,1,6,2,ACCEPT]
+		queue 6 (database2worker): 
+		worker(2):ok = 1
+194:	proc  4 (database:1) lock.pml:147 (state 10)	[worker2database?DONE,id,t_num,j,st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):st = 3
+		database(4):j = 2
+		database(4):t_num = 6
+		database(4):id = 1
+195:	proc  4 (database:1) lock.pml:149 (state 11)	[assert((token<t_num))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+195:	proc  4 (database:1) lock.pml:152 (state 12)	[assert((st>=db[j].j_state))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+195:	proc  4 (database:1) lock.pml:153 (state 13)	[db[j].j_num = j]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+195:	proc  4 (database:1) lock.pml:154 (state 14)	[db[j].j_state = st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+195:	proc  4 (database:1) lock.pml:155 (state 15)	[db[j].owner = id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+195:	proc  4 (database:1) lock.pml:156 (state 16)	[token = t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):token = 6
+195:	proc  4 (database:1) lock.pml:157 (state 17)	[write_counter = (write_counter-1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):write_counter = 0
+		database(4):token = 6
+196:	proc  2 (worker:1) lock.pml:86 Send RELEASE,1	-> queue 1 (worker2lock)
+196:	proc  2 (worker:1) lock.pml:86 (state 47)	[worker2lock!RELEASE,wid]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+197:	proc  2 (worker:1) lock.pml:93 (state 54)	[(ok)]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+197:	proc  2 (worker:1) lock.pml:93 (state 55)	[st = (st+1)]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):st = 4
+198:	proc  2 (worker:1) lock.pml:62 (state 29)	[((st>3))]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+198:	proc  2 (worker:1) lock.pml:59 (state 63)	[k = (k+1)]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):k = 2
+199:	proc  2 (worker:1) lock.pml:59 (state 27)	[((k<=(3-1)))]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+199:	proc  2 (worker:1) lock.pml:60 (state 28)	[st = 1]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):st = 1
+200:	proc  2 (worker:1) lock.pml:63 (state 31)	[else]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+201:	proc  3 (lock_manager:1) lock.pml:117 (state 10)	[worker2lock?RELEASE,id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+202:	proc  3 (lock_manager:1) lock.pml:119 (state 11)	[((id==holder))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+203:	proc  3 (lock_manager:1) lock.pml:119 (state 12)	[lock_held[holder] = 0]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_held[0] = 0
+		lock_held[1] = 0
+204:	proc  3 (lock_manager:1) lock.pml:119 (state 13)	[holder = 255]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):holder = 255
+205:	proc  2 (worker:1) lock.pml:66 Send REQUEST,1	-> queue 1 (worker2lock)
+205:	proc  2 (worker:1) lock.pml:66 (state 32)	[worker2lock!REQUEST,wid]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+205:	proc  2 (worker:1) lock.pml:67 (state 33)	[want[wid] = 1]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 1
+205:	proc  2 (worker:1) lock.pml:69 (state 35)	[ok = 0]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 1
+		worker(2):ok = 0
+206:	proc  3 (lock_manager:1) lock.pml:106 (state 1)	[worker2lock?REQUEST,id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+207:	proc  3 (lock_manager:1) lock.pml:106 Send 1	-> queue 2 (queue)
+207:	proc  3 (lock_manager:1) lock.pml:106 (state 2)	[queue!id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): [1]
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+208:	proc  3 (lock_manager:1) lock.pml:108 (state 3)	[((nempty(queue)&&(holder==255)))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): [1]
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+209:	proc  3 (lock_manager:1) lock.pml:109 (state 4)	[queue?id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+210:	proc  3 (lock_manager:1) lock.pml:110 (state 5)	[holder = id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):holder = 1
+211:	proc  3 (lock_manager:1) lock.pml:111 (state 6)	[lock_held[holder] = 1]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_held[0] = 0
+		lock_held[1] = 1
+212:	proc  3 (lock_manager:1) lock.pml:112 Send GRANT,7	-> queue 4 (lock2worker[1])
+212:	proc  3 (lock_manager:1) lock.pml:112 (state 7)	[lock2worker[id]!GRANT,token]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,7]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+213:	proc  3 (lock_manager:1) lock.pml:113 (state 8)	[token = (token+1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,7]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):token = 8
+214:	proc  3 (lock_manager:1) lock.pml:114 (state 9)	[assert((lock_held[0]!=lock_held[1]))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,7]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+215:	proc  2 (worker:1) lock.pml:72 (state 36)	[lock2worker[wid]?GRANT,t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):t_num = 7
+216:	proc  2 (worker:1) lock.pml:73 (state 37)	[want[wid] = 0]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 0
+217:	proc  2 (worker:1) lock.pml:75 Send WRITE,1,7,3,DONE	-> queue 5 (worker2database)
+217:	proc  2 (worker:1) lock.pml:75 (state 38)	[worker2database!WRITE,wid,t_num,jobs[k],st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [WRITE,1,7,3,DONE]
+		queue 6 (database2worker): 
+218:	proc  4 (database:1) lock.pml:141 (state 1)	[worker2database?WRITE,id,t_num,j,st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):st = 1
+		database(4):j = 3
+		database(4):t_num = 7
+		database(4):id = 1
+219:	proc  4 (database:1) lock.pml:144 (state 4)	[else]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+220:	proc  4 (database:1) lock.pml:144 Send ACCEPT,1,7	-> queue 6 (database2worker)
+220:	proc  4 (database:1) lock.pml:144 (state 5)	[database2worker!ACCEPT,id,t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,7]
+221:	proc  4 (database:1) lock.pml:144 (state 6)	[write_counter = (write_counter+1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,7]
+		database(4):write_counter = 1
+221:	proc  4 (database:1) lock.pml:144 (state 7)	[assert((write_counter<=1))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,7]
+		database(4):write_counter = 1
+222:	proc  2 (worker:1) lock.pml:79 (state 39)	[database2worker?ACCEPT,eval(wid),eval(t_num)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+              1: Enter critical section, job 3 state 1
+223:	proc  2 (worker:1) lock.pml:80 (state 40)	[printf('%d: Enter critical section, job %d state %d\\n',wid,jobs[k],st)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+224:	proc  2 (worker:1) lock.pml:81 Send DONE,1,7,3,DONE	-> queue 5 (worker2database)
+224:	proc  2 (worker:1) lock.pml:81 (state 41)	[worker2database!DONE,wid,t_num,jobs[k],st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [DONE,1,7,3,DONE]
+		queue 6 (database2worker): 
+225:	proc  2 (worker:1) lock.pml:82 (state 42)	[ok = 1]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [DONE,1,7,3,DONE]
+		queue 6 (database2worker): 
+		worker(2):ok = 1
+226:	proc  4 (database:1) lock.pml:147 (state 10)	[worker2database?DONE,id,t_num,j,st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):st = 1
+		database(4):j = 3
+		database(4):t_num = 7
+		database(4):id = 1
+227:	proc  4 (database:1) lock.pml:149 (state 11)	[assert((token<t_num))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+227:	proc  4 (database:1) lock.pml:152 (state 12)	[assert((st>=db[j].j_state))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+227:	proc  4 (database:1) lock.pml:153 (state 13)	[db[j].j_num = j]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+227:	proc  4 (database:1) lock.pml:154 (state 14)	[db[j].j_state = st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+227:	proc  4 (database:1) lock.pml:155 (state 15)	[db[j].owner = id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+227:	proc  4 (database:1) lock.pml:156 (state 16)	[token = t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):token = 7
+227:	proc  4 (database:1) lock.pml:157 (state 17)	[write_counter = (write_counter-1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):write_counter = 0
+		database(4):token = 7
+228:	proc  2 (worker:1) lock.pml:86 Send RELEASE,1	-> queue 1 (worker2lock)
+228:	proc  2 (worker:1) lock.pml:86 (state 47)	[worker2lock!RELEASE,wid]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+229:	proc  2 (worker:1) lock.pml:93 (state 54)	[(ok)]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+229:	proc  2 (worker:1) lock.pml:93 (state 55)	[st = (st+1)]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):st = 2
+230:	proc  2 (worker:1) lock.pml:63 (state 31)	[else]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+231:	proc  3 (lock_manager:1) lock.pml:117 (state 10)	[worker2lock?RELEASE,id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+232:	proc  3 (lock_manager:1) lock.pml:119 (state 11)	[((id==holder))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+233:	proc  3 (lock_manager:1) lock.pml:119 (state 12)	[lock_held[holder] = 0]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_held[0] = 0
+		lock_held[1] = 0
+234:	proc  3 (lock_manager:1) lock.pml:119 (state 13)	[holder = 255]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):holder = 255
+235:	proc  2 (worker:1) lock.pml:66 Send REQUEST,1	-> queue 1 (worker2lock)
+235:	proc  2 (worker:1) lock.pml:66 (state 32)	[worker2lock!REQUEST,wid]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+235:	proc  2 (worker:1) lock.pml:67 (state 33)	[want[wid] = 1]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 1
+235:	proc  2 (worker:1) lock.pml:69 (state 35)	[ok = 0]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 1
+		worker(2):ok = 0
+236:	proc  3 (lock_manager:1) lock.pml:106 (state 1)	[worker2lock?REQUEST,id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+237:	proc  3 (lock_manager:1) lock.pml:106 Send 1	-> queue 2 (queue)
+237:	proc  3 (lock_manager:1) lock.pml:106 (state 2)	[queue!id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): [1]
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+238:	proc  3 (lock_manager:1) lock.pml:108 (state 3)	[((nempty(queue)&&(holder==255)))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): [1]
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+239:	proc  3 (lock_manager:1) lock.pml:109 (state 4)	[queue?id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+240:	proc  3 (lock_manager:1) lock.pml:110 (state 5)	[holder = id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):holder = 1
+241:	proc  3 (lock_manager:1) lock.pml:111 (state 6)	[lock_held[holder] = 1]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_held[0] = 0
+		lock_held[1] = 1
+242:	proc  3 (lock_manager:1) lock.pml:112 Send GRANT,8	-> queue 4 (lock2worker[1])
+242:	proc  3 (lock_manager:1) lock.pml:112 (state 7)	[lock2worker[id]!GRANT,token]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,8]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+243:	proc  3 (lock_manager:1) lock.pml:113 (state 8)	[token = (token+1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,8]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):token = 9
+244:	proc  3 (lock_manager:1) lock.pml:114 (state 9)	[assert((lock_held[0]!=lock_held[1]))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,8]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+245:	proc  2 (worker:1) lock.pml:72 (state 36)	[lock2worker[wid]?GRANT,t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):t_num = 8
+246:	proc  2 (worker:1) lock.pml:73 (state 37)	[want[wid] = 0]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 0
+247:	proc  2 (worker:1) lock.pml:75 Send WRITE,1,8,3,REJECT	-> queue 5 (worker2database)
+247:	proc  2 (worker:1) lock.pml:75 (state 38)	[worker2database!WRITE,wid,t_num,jobs[k],st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [WRITE,1,8,3,REJECT]
+		queue 6 (database2worker): 
+248:	proc  4 (database:1) lock.pml:141 (state 1)	[worker2database?WRITE,id,t_num,j,st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):st = 2
+		database(4):j = 3
+		database(4):t_num = 8
+		database(4):id = 1
+249:	proc  4 (database:1) lock.pml:144 (state 4)	[else]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+250:	proc  4 (database:1) lock.pml:144 Send ACCEPT,1,8	-> queue 6 (database2worker)
+250:	proc  4 (database:1) lock.pml:144 (state 5)	[database2worker!ACCEPT,id,t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,8]
+251:	proc  4 (database:1) lock.pml:144 (state 6)	[write_counter = (write_counter+1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,8]
+		database(4):write_counter = 1
+251:	proc  4 (database:1) lock.pml:144 (state 7)	[assert((write_counter<=1))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,8]
+		database(4):write_counter = 1
+252:	proc  2 (worker:1) lock.pml:79 (state 39)	[database2worker?ACCEPT,eval(wid),eval(t_num)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+              1: Enter critical section, job 3 state 2
+253:	proc  2 (worker:1) lock.pml:80 (state 40)	[printf('%d: Enter critical section, job %d state %d\\n',wid,jobs[k],st)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+254:	proc  2 (worker:1) lock.pml:81 Send DONE,1,8,3,REJECT	-> queue 5 (worker2database)
+254:	proc  2 (worker:1) lock.pml:81 (state 41)	[worker2database!DONE,wid,t_num,jobs[k],st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [DONE,1,8,3,REJECT]
+		queue 6 (database2worker): 
+255:	proc  2 (worker:1) lock.pml:82 (state 42)	[ok = 1]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [DONE,1,8,3,REJECT]
+		queue 6 (database2worker): 
+		worker(2):ok = 1
+256:	proc  4 (database:1) lock.pml:147 (state 10)	[worker2database?DONE,id,t_num,j,st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):st = 2
+		database(4):j = 3
+		database(4):t_num = 8
+		database(4):id = 1
+257:	proc  4 (database:1) lock.pml:149 (state 11)	[assert((token<t_num))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+257:	proc  4 (database:1) lock.pml:152 (state 12)	[assert((st>=db[j].j_state))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+257:	proc  4 (database:1) lock.pml:153 (state 13)	[db[j].j_num = j]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+257:	proc  4 (database:1) lock.pml:154 (state 14)	[db[j].j_state = st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+257:	proc  4 (database:1) lock.pml:155 (state 15)	[db[j].owner = id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+257:	proc  4 (database:1) lock.pml:156 (state 16)	[token = t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):token = 8
+257:	proc  4 (database:1) lock.pml:157 (state 17)	[write_counter = (write_counter-1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):write_counter = 0
+		database(4):token = 8
+258:	proc  2 (worker:1) lock.pml:86 Send RELEASE,1	-> queue 1 (worker2lock)
+258:	proc  2 (worker:1) lock.pml:86 (state 47)	[worker2lock!RELEASE,wid]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+259:	proc  2 (worker:1) lock.pml:93 (state 54)	[(ok)]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+259:	proc  2 (worker:1) lock.pml:93 (state 55)	[st = (st+1)]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):st = 3
+260:	proc  2 (worker:1) lock.pml:63 (state 31)	[else]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+261:	proc  3 (lock_manager:1) lock.pml:117 (state 10)	[worker2lock?RELEASE,id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+262:	proc  3 (lock_manager:1) lock.pml:119 (state 11)	[((id==holder))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+263:	proc  3 (lock_manager:1) lock.pml:119 (state 12)	[lock_held[holder] = 0]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_held[0] = 0
+		lock_held[1] = 0
+264:	proc  3 (lock_manager:1) lock.pml:119 (state 13)	[holder = 255]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):holder = 255
+265:	proc  2 (worker:1) lock.pml:66 Send REQUEST,1	-> queue 1 (worker2lock)
+265:	proc  2 (worker:1) lock.pml:66 (state 32)	[worker2lock!REQUEST,wid]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+265:	proc  2 (worker:1) lock.pml:67 (state 33)	[want[wid] = 1]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 1
+265:	proc  2 (worker:1) lock.pml:69 (state 35)	[ok = 0]
+		queue 1 (worker2lock): [REQUEST,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 1
+		worker(2):ok = 0
+266:	proc  3 (lock_manager:1) lock.pml:106 (state 1)	[worker2lock?REQUEST,id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+267:	proc  3 (lock_manager:1) lock.pml:106 Send 1	-> queue 2 (queue)
+267:	proc  3 (lock_manager:1) lock.pml:106 (state 2)	[queue!id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): [1]
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+268:	proc  3 (lock_manager:1) lock.pml:108 (state 3)	[((nempty(queue)&&(holder==255)))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): [1]
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+269:	proc  3 (lock_manager:1) lock.pml:109 (state 4)	[queue?id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+270:	proc  3 (lock_manager:1) lock.pml:110 (state 5)	[holder = id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):holder = 1
+271:	proc  3 (lock_manager:1) lock.pml:111 (state 6)	[lock_held[holder] = 1]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_held[0] = 0
+		lock_held[1] = 1
+272:	proc  3 (lock_manager:1) lock.pml:112 Send GRANT,9	-> queue 4 (lock2worker[1])
+272:	proc  3 (lock_manager:1) lock.pml:112 (state 7)	[lock2worker[id]!GRANT,token]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,9]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+273:	proc  3 (lock_manager:1) lock.pml:113 (state 8)	[token = (token+1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,9]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):token = 10
+274:	proc  3 (lock_manager:1) lock.pml:114 (state 9)	[assert((lock_held[0]!=lock_held[1]))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): [GRANT,9]
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+275:	proc  2 (worker:1) lock.pml:72 (state 36)	[lock2worker[wid]?GRANT,t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):t_num = 9
+276:	proc  2 (worker:1) lock.pml:73 (state 37)	[want[wid] = 0]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 0
+277:	proc  2 (worker:1) lock.pml:75 Send WRITE,1,9,3,ACCEPT	-> queue 5 (worker2database)
+277:	proc  2 (worker:1) lock.pml:75 (state 38)	[worker2database!WRITE,wid,t_num,jobs[k],st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [WRITE,1,9,3,ACCEPT]
+		queue 6 (database2worker): 
+278:	proc  4 (database:1) lock.pml:141 (state 1)	[worker2database?WRITE,id,t_num,j,st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):st = 3
+		database(4):j = 3
+		database(4):t_num = 9
+		database(4):id = 1
+279:	proc  4 (database:1) lock.pml:144 (state 4)	[else]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+280:	proc  4 (database:1) lock.pml:144 Send ACCEPT,1,9	-> queue 6 (database2worker)
+280:	proc  4 (database:1) lock.pml:144 (state 5)	[database2worker!ACCEPT,id,t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,9]
+281:	proc  4 (database:1) lock.pml:144 (state 6)	[write_counter = (write_counter+1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,9]
+		database(4):write_counter = 1
+281:	proc  4 (database:1) lock.pml:144 (state 7)	[assert((write_counter<=1))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,1,9]
+		database(4):write_counter = 1
+282:	proc  2 (worker:1) lock.pml:79 (state 39)	[database2worker?ACCEPT,eval(wid),eval(t_num)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+              1: Enter critical section, job 3 state 3
+283:	proc  2 (worker:1) lock.pml:80 (state 40)	[printf('%d: Enter critical section, job %d state %d\\n',wid,jobs[k],st)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+284:	proc  2 (worker:1) lock.pml:81 Send DONE,1,9,3,ACCEPT	-> queue 5 (worker2database)
+284:	proc  2 (worker:1) lock.pml:81 (state 41)	[worker2database!DONE,wid,t_num,jobs[k],st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [DONE,1,9,3,ACCEPT]
+		queue 6 (database2worker): 
+285:	proc  2 (worker:1) lock.pml:82 (state 42)	[ok = 1]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [DONE,1,9,3,ACCEPT]
+		queue 6 (database2worker): 
+		worker(2):ok = 1
+286:	proc  4 (database:1) lock.pml:147 (state 10)	[worker2database?DONE,id,t_num,j,st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):st = 3
+		database(4):j = 3
+		database(4):t_num = 9
+		database(4):id = 1
+287:	proc  4 (database:1) lock.pml:149 (state 11)	[assert((token<t_num))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+287:	proc  4 (database:1) lock.pml:152 (state 12)	[assert((st>=db[j].j_state))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+287:	proc  4 (database:1) lock.pml:153 (state 13)	[db[j].j_num = j]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+287:	proc  4 (database:1) lock.pml:154 (state 14)	[db[j].j_state = st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+287:	proc  4 (database:1) lock.pml:155 (state 15)	[db[j].owner = id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+287:	proc  4 (database:1) lock.pml:156 (state 16)	[token = t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):token = 9
+287:	proc  4 (database:1) lock.pml:157 (state 17)	[write_counter = (write_counter-1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):write_counter = 0
+		database(4):token = 9
+288:	proc  2 (worker:1) lock.pml:86 Send RELEASE,1	-> queue 1 (worker2lock)
+288:	proc  2 (worker:1) lock.pml:86 (state 47)	[worker2lock!RELEASE,wid]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+289:	proc  2 (worker:1) lock.pml:93 (state 54)	[(ok)]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+289:	proc  2 (worker:1) lock.pml:93 (state 55)	[st = (st+1)]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):st = 4
+290:	proc  2 (worker:1) lock.pml:62 (state 29)	[((st>3))]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+290:	proc  2 (worker:1) lock.pml:59 (state 63)	[k = (k+1)]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(2):k = 3
+291:	proc  2 (worker:1) lock.pml:97 (state 64)	[else]
+		queue 1 (worker2lock): [RELEASE,1]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+292:	proc  3 (lock_manager:1) lock.pml:117 (state 10)	[worker2lock?RELEASE,id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 1
+293:	proc  3 (lock_manager:1) lock.pml:119 (state 11)	[((id==holder))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+294:	proc  3 (lock_manager:1) lock.pml:119 (state 12)	[lock_held[holder] = 0]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_held[0] = 0
+		lock_held[1] = 0
+295:	proc  3 (lock_manager:1) lock.pml:119 (state 13)	[holder = 255]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):holder = 255
+296:	proc  1 (worker:1) lock.pml:66 Send REQUEST,0	-> queue 1 (worker2lock)
+296:	proc  1 (worker:1) lock.pml:66 (state 32)	[worker2lock!REQUEST,wid]
+		queue 1 (worker2lock): [REQUEST,0]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+296:	proc  1 (worker:1) lock.pml:67 (state 33)	[want[wid] = 1]
+		queue 1 (worker2lock): [REQUEST,0]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 1
+		want[1] = 0
+296:	proc  1 (worker:1) lock.pml:69 (state 35)	[ok = 0]
+		queue 1 (worker2lock): [REQUEST,0]
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 1
+		want[1] = 0
+		worker(1):ok = 0
+297:	proc  3 (lock_manager:1) lock.pml:106 (state 1)	[worker2lock?REQUEST,id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 0
+298:	proc  3 (lock_manager:1) lock.pml:106 Send 0	-> queue 2 (queue)
+298:	proc  3 (lock_manager:1) lock.pml:106 (state 2)	[queue!id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): [0]
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+299:	proc  3 (lock_manager:1) lock.pml:108 (state 3)	[((nempty(queue)&&(holder==255)))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): [0]
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+300:	proc  3 (lock_manager:1) lock.pml:109 (state 4)	[queue?id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):id = 0
+301:	proc  3 (lock_manager:1) lock.pml:110 (state 5)	[holder = id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):holder = 0
+302:	proc  3 (lock_manager:1) lock.pml:111 (state 6)	[lock_held[holder] = 1]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_held[0] = 1
+		lock_held[1] = 0
+303:	proc  3 (lock_manager:1) lock.pml:112 Send GRANT,10	-> queue 3 (lock2worker[0])
+303:	proc  3 (lock_manager:1) lock.pml:112 (state 7)	[lock2worker[id]!GRANT,token]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): [GRANT,10]
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+304:	proc  3 (lock_manager:1) lock.pml:113 (state 8)	[token = (token+1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): [GRANT,10]
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		lock_manager(3):token = 11
+305:	proc  3 (lock_manager:1) lock.pml:114 (state 9)	[assert((lock_held[0]!=lock_held[1]))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): [GRANT,10]
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+306:	proc  1 (worker:1) lock.pml:72 (state 36)	[lock2worker[wid]?GRANT,t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		worker(1):t_num = 10
+307:	proc  1 (worker:1) lock.pml:73 (state 37)	[want[wid] = 0]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 0
+308:	proc  1 (worker:1) lock.pml:75 Send WRITE,0,10,1,DONE	-> queue 5 (worker2database)
+308:	proc  1 (worker:1) lock.pml:75 (state 38)	[worker2database!WRITE,wid,t_num,jobs[k],st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [WRITE,0,10,1,DONE]
+		queue 6 (database2worker): 
+309:	proc  4 (database:1) lock.pml:141 (state 1)	[worker2database?WRITE,id,t_num,j,st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):st = 1
+		database(4):j = 1
+		database(4):t_num = 10
+		database(4):id = 0
+310:	proc  4 (database:1) lock.pml:144 (state 4)	[else]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+311:	proc  4 (database:1) lock.pml:144 Send ACCEPT,0,10	-> queue 6 (database2worker)
+311:	proc  4 (database:1) lock.pml:144 (state 5)	[database2worker!ACCEPT,id,t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,0,10]
+312:	proc  4 (database:1) lock.pml:144 (state 6)	[write_counter = (write_counter+1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,0,10]
+		database(4):write_counter = 1
+312:	proc  4 (database:1) lock.pml:144 (state 7)	[assert((write_counter<=1))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): [ACCEPT,0,10]
+		database(4):write_counter = 1
+313:	proc  1 (worker:1) lock.pml:79 (state 39)	[database2worker?ACCEPT,eval(wid),eval(t_num)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+          0: Enter critical section, job 1 state 1
+314:	proc  1 (worker:1) lock.pml:80 (state 40)	[printf('%d: Enter critical section, job %d state %d\\n',wid,jobs[k],st)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+315:	proc  1 (worker:1) lock.pml:81 Send DONE,0,10,1,DONE	-> queue 5 (worker2database)
+315:	proc  1 (worker:1) lock.pml:81 (state 41)	[worker2database!DONE,wid,t_num,jobs[k],st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [DONE,0,10,1,DONE]
+		queue 6 (database2worker): 
+316:	proc  1 (worker:1) lock.pml:82 (state 42)	[ok = 1]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): [DONE,0,10,1,DONE]
+		queue 6 (database2worker): 
+		worker(1):ok = 1
+317:	proc  4 (database:1) lock.pml:147 (state 10)	[worker2database?DONE,id,t_num,j,st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):st = 1
+		database(4):j = 1
+		database(4):t_num = 10
+		database(4):id = 0
+318:	proc  4 (database:1) lock.pml:149 (state 11)	[assert((token<t_num))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+spin: lock.pml:152, Error: assertion violated
+spin: text of failed assertion: assert((st>=db[j].j_state))
+318:	proc  4 (database:1) lock.pml:152 (state 12)	[assert((st>=db[j].j_state))]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+318:	proc  4 (database:1) lock.pml:153 (state 13)	[db[j].j_num = j]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+318:	proc  4 (database:1) lock.pml:154 (state 14)	[db[j].j_state = st]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+318:	proc  4 (database:1) lock.pml:155 (state 15)	[db[j].owner = id]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+318:	proc  4 (database:1) lock.pml:156 (state 16)	[token = t_num]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):token = 10
+318:	proc  4 (database:1) lock.pml:157 (state 17)	[write_counter = (write_counter-1)]
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		database(4):write_counter = 0
+		database(4):token = 10
+spin: trail ends after 318 steps
+#processes: 5
+		queue 1 (worker2lock): 
+		queue 2 (queue): 
+		queue 3 (lock2worker[0]): 
+		queue 4 (lock2worker[1]): 
+		queue 5 (worker2database): 
+		queue 6 (database2worker): 
+		want[0] = 0
+		want[1] = 0
+		lock_held[0] = 1
+		lock_held[1] = 0
+		db[0].j_num = 0
+		db[0].j_state = 0
+		db[0].owner = 0
+		db[1].j_num = 1
+		db[1].j_state = 1
+		db[1].owner = 0
+		db[2].j_num = 2
+		db[2].j_state = 3
+		db[2].owner = 1
+		db[3].j_num = 3
+		db[3].j_state = 3
+		db[3].owner = 1
+		db[4].j_num = 0
+		db[4].j_state = 0
+		db[4].owner = 0
+		db[5].j_num = 0
+		db[5].j_state = 0
+		db[5].owner = 0
+		db[6].j_num = 0
+		db[6].j_state = 0
+		db[6].owner = 0
+318:	proc  4 (database:1) lock.pml:139 (state 19) <valid end state>
+		database(4):st = 1
+		database(4):j = 1
+		database(4):write_counter = 0
+		database(4):t_num = 10
+		database(4):token = 10
+		database(4):id = 0
+318:	proc  3 (lock_manager:1) lock.pml:105 (state 22) <valid end state>
+		lock_manager(3):holder = 0
+		lock_manager(3):token = 11
+		lock_manager(3):id = 0
+318:	proc  2 (worker:1) lock.pml:98 (state 69) <valid end state>
+		worker(2):ok = 1
+		worker(2):st = 4
+		worker(2):k = 3
+		worker(2):jobs[0] = 1
+		worker(2):jobs[1] = 2
+		worker(2):jobs[2] = 3
+		worker(2):t_num = 9
+		worker(2):wid = 1
+318:	proc  1 (worker:1) lock.pml:86 (state 47)
+		worker(1):ok = 1
+		worker(1):st = 1
+		worker(1):k = 0
+		worker(1):jobs[0] = 1
+		worker(1):jobs[1] = 2
+		worker(1):jobs[2] = 3
+		worker(1):t_num = 10
+		worker(1):wid = 0
+318:	proc  0 (:init::1) lock.pml:171 (state 6) <valid end state>
+5 processes created
