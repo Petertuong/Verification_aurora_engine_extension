@@ -1,6 +1,6 @@
 #define N 2 //assume 2 workers
 #define NONE 255 //no worker hold the lock
-#define timeout true //premature timeout
+
 mtype {REQUEST, RELEASE, GRANT, EXPIRED,            //lock
         WRITE, ACCEPT, REJECT, DONE, STALE,         //database
         REASSIGN, REASSIGNED, NOT_NEEDED}           //leader <-> database
@@ -27,7 +27,7 @@ chan database2leader = [1] of { mtype, byte, byte, byte }
 //job handed over by the leader: J_num, Epoch, current J_state
 chan leader2worker[N] = [1] of { byte, byte, byte }
 
-bool want[N] = false;
+bool want[N] = false;   
 bool lock_held[N] = false;
 
 // ---------- jobs ----------
@@ -50,7 +50,6 @@ typedef record {
 }
 
 record db[DBSIZE]; //the data store, indexed by job number
-
 #define EPOCH_OK(j, e) (e == db[j].epoch)
 
 
@@ -159,7 +158,7 @@ proctype lock_manager() {
 //asked first (it raises the epoch); only then is the new worker told.
 proctype leader() {
     byte j, e, s;
-    bit w;
+    bit wid;
     byte n = NREASSIGN;
     end:
     do
@@ -167,18 +166,18 @@ proctype leader() {
         atomic {
             n--;
             select(j : 1 .. N*NJOBS);           //any job, at any moment
-            w = 1 - (j-1)/NJOBS                 //the worker that does NOT have it (N = 2)
+            wid = 1 - (j-1)/NJOBS                 //the worker that does NOT have it (N = 2)
         };
-        leader2database ! REASSIGN, j, w;
+        leader2database ! REASSIGN, j, wid;
         if
-        :: database2leader ? REASSIGNED, eval(j), e, s -> leader2worker[w] ! j, e, s
+        :: database2leader ? REASSIGNED, eval(j), e, s -> leader2worker[wid] ! j, e, s
         :: database2leader ? NOT_NEEDED, eval(j), _, _ -> skip    //job already succeeded
         fi
     od
 }
 
 proctype database() {
-    bit id, w;
+    bit id, wid;
     byte token = 0; //highest token number of the database
     byte t_num; //received token
     byte write_counter; //track number of current write
@@ -195,13 +194,13 @@ proctype database() {
                 fi
 
         //reassignment from the leader: raise the epoch, hand back the current state
-        :: leader2database ? REASSIGN, j, w ->
+        :: leader2database ? REASSIGN, j, wid ->
                 atomic {
                     if
                     :: db[j].j_state == SUCCEEDED -> database2leader ! NOT_NEEDED, j, 0, 0
                     :: else ->
                             db[j].epoch++;
-                            db[j].assignee = w;
+                            db[j].assignee = wid;
                             database2leader ! REASSIGNED, j, db[j].epoch, db[j].j_state
                     fi
                 }
@@ -246,7 +245,29 @@ init {
     }
 }
 
+#define FAULTS 2 //maximum faults
+byte faults = FAULTS;   
 
+proctype env() {
+    mtype m; bit wid;  //message type, wid
+    end:
+    do
+    :: faults > 0 && nempty(worker2lock) ->
+        atomic {
+            worker2lock ? m, wid;
+            faults--;
+            if
+            :: skip                                           // LOST
+            :: nfull(worker2lock) -> worker2lock ! m, wid     // REORDERED 
+            fi
+        }
+    :: faults > 0 && nempty(worker2lock) && nfull(worker2lock) ->
+        atomic {
+            worker2lock ? <m, wid>;                          
+            worker2lock ! m, wid                              // DUPLICATED 
+        }
+    od
+}
 
 // ltl mutex {
 //     [] !(worker[1]@crit && worker[2]@crit)
