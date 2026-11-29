@@ -7,9 +7,9 @@ mtype {REQUEST, RELEASE, GRANT, EXPIRED,            //lock
 
 
 //the lock does not care about the proposal number
-chan worker2lock = [N] of { mtype, bit } //request/release, WID
+chan worker2lock = [N] of { mtype, bit, byte } //request/release, WID, T_num
 
-chan queue = [N] of { bit }
+chan queue = [N] of { bit } //EA-LM-3 
 
 //grant/expired, T_num
 chan lock2worker[N] = [N] of { mtype, byte }
@@ -86,12 +86,13 @@ end_idle:
         :: else ->
             //---- one lock round = one write of state st ----
             atomic {
-                worker2lock ! REQUEST, wid; //request for lock
+                worker2lock ! REQUEST, wid, 0; //request for lock
                 want[wid] = true;
             }
             ok = false;
 
             do
+                :: timeout -> worker2lock ! REQUEST, wid, 0 //Retransmission
                 :: lock2worker[wid] ? GRANT, t_num -> //lock granted
                         want[wid] = false;
 
@@ -107,7 +108,7 @@ crit:                               printf("%d: Enter critical section, job %d s
                             :: database2worker ? REJECT, eval(wid), eval(t_num) -> skip          //stale token: retry
                             :: database2worker ? STALE, eval(wid), eval(t_num) -> stale = true   //job reassigned: drop it
                         fi;
-                        worker2lock ! RELEASE, wid;
+                        worker2lock ! RELEASE, wid, t_num; //fire-and-forget: a lost RELEASE is covered by lease expiry
                         break
 
                 :: lock2worker[wid] ? EXPIRED, _ -> skip //earlier lease -> ignore
@@ -120,34 +121,51 @@ crit:                               printf("%d: Enter critical section, job %d s
         od
     od
 }
+#define MAXAGE 2   //lease lifetime, counted in lock-manager events while the lock is held
 
 proctype lock_manager() {
     bit id;
-    byte token = 1;     
+    byte token = 0;     //token of the current (or last) lease
+    byte t;         //token carried by an incoming RELEASE
     byte holder = NONE;
+    byte age = 0;   //age of the current lease: each REQUEST received while the lock is held is one "tick"
+    bool queued[N]; //track if the worker has already been in queue
     end:
     do
-        :: worker2lock ? REQUEST(id) -> queue ! id
+        :: worker2lock ? REQUEST(id, _) ->
+            if
+                :: holder != NONE && age < MAXAGE -> age++   //time passes while the lock is held
+                :: else -> skip
+            fi;
+            if
+                :: !queued[id] && holder != id -> queued[id] = true; queue ! id //If not yet queued and not holding the lock
+                :: else -> skip  //ignore duplication
+            fi
 
         :: nempty(queue) && holder == NONE ->
                 queue ? id;
+                queued[id] = false;
                 holder = id;
+                age = 0;                        //fresh lease
                 lock_held[holder] = true;
+                token++;                        //new lease gets a fresh token
                 lock2worker[id] ! GRANT, token;
-                token++;
                 assert(lock_held[0] != lock_held[1]) //SREQ-LM-4
 
 
-        :: worker2lock ? RELEASE(id) ->
+        :: worker2lock ? RELEASE(id, t) ->
                 if
-                :: id == holder -> lock_held[holder] = false; holder = NONE
-                :: else -> skip                 //stale release after expiry
+                :: id == holder && t == token -> lock_held[holder] = false; holder = NONE; age = 0
+                :: else -> skip                 //old, duplicated or reordered RELEASE
                 fi
 
-        :: holder != NONE && timeout ->
+        //EA-LM-2: the lease expires once it is old enough (possibly while its holder
+        //is still writing), or when nothing else can happen
+        :: holder != NONE && (age >= MAXAGE || timeout) ->
                 lock2worker[holder] ! EXPIRED, token;
                 lock_held[holder] = false;
-                holder = NONE
+                holder = NONE;
+                age = 0
     od
 
 
@@ -169,10 +187,10 @@ proctype leader() {
             wid = 1 - (j-1)/NJOBS                 //the worker that does NOT have it (N = 2)
         };
         leader2database ! REASSIGN, j, wid;
-        if
-        :: database2leader ? REASSIGNED, eval(j), e, s -> leader2worker[wid] ! j, e, s
-        :: database2leader ? NOT_NEEDED, eval(j), _, _ -> skip    //job already succeeded
-        fi
+            if
+            :: database2leader ? REASSIGNED, eval(j), e, s -> leader2worker[wid] ! j, e, s
+            :: database2leader ? NOT_NEEDED, eval(j), _, _ -> skip    //job already succeeded
+            fi
     od
 }
 
@@ -227,6 +245,31 @@ proctype database() {
 }
 
 
+
+#define FAULTS 2 //maximum faults
+byte faults = FAULTS;   
+
+proctype env() {
+    mtype m; bit wid; byte t;  //message type, wid, token
+    end:
+    do
+    :: atomic { faults > 0 && nempty(worker2lock) ->
+            worker2lock ? m, wid, t;
+            faults--;
+            if
+            :: skip                                           // LOST
+            :: nfull(worker2lock) -> worker2lock ! m, wid, t  // REORDERED 
+            fi
+        }
+    :: atomic { faults > 0 && nempty(worker2lock) && nfull(worker2lock) ->
+            worker2lock ? <m, wid, t>;     
+            faults--;                     
+            worker2lock ! m, wid, t                           // DUPLICATED 
+        }
+    od
+}
+
+
 init {
     byte j;
     atomic {
@@ -242,32 +285,11 @@ init {
         run lock_manager();
         run database();
         run leader();
+        run env()
     }
 }
 
-#define FAULTS 2 //maximum faults
-byte faults = FAULTS;   
 
-proctype env() {
-    mtype m; bit wid;  //message type, wid
-    end:
-    do
-    :: faults > 0 && nempty(worker2lock) ->
-        atomic {
-            worker2lock ? m, wid;
-            faults--;
-            if
-            :: skip                                           // LOST
-            :: nfull(worker2lock) -> worker2lock ! m, wid     // REORDERED 
-            fi
-        }
-    :: faults > 0 && nempty(worker2lock) && nfull(worker2lock) ->
-        atomic {
-            worker2lock ? <m, wid>;                          
-            worker2lock ! m, wid                              // DUPLICATED 
-        }
-    od
-}
 
 // ltl mutex {
 //     [] !(worker[1]@crit && worker[2]@crit)
