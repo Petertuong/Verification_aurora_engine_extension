@@ -21,9 +21,10 @@ Project for the module **Verification of Concurrent Program Models**, Winter Ter
 | File | Description |
 |---|---|
 | [`lock.pml`](lock.pml) | PROMELA model: workers, lock manager, database, leader and fault environment |
+| [`aurora_system_comm.pml`](aurora_system_comm.pml) | PROMELA model: communication between client, leader and workers, and their use of the shared job database |
 | [`figures/`](figures) | Figures used in this README |
 
-Run the verification:
+Run the verification of the locking mechanism:
 
 ```bash
 spin -a lock.pml
@@ -31,6 +32,28 @@ gcc -O2 -DSAFETY -o pan pan.c
 ./pan
 spin -t -p lock.pml      # replay a counterexample trail, if one is found
 ```
+
+Run the verification of the communication model:
+
+```bash
+# safety
+spin -a aurora_system_comm.pml
+gcc -O2 -DSAFETY -o pan pan.c
+./pan
+
+# liveness: every job eventually reaches the client
+spin -a -DCHECK_LIVENESS aurora_system_comm.pml
+gcc -O2 -DNFAIR=3 -o pan pan.c
+./pan -a -f
+
+# bug test: without the owner check, this run must report an error
+spin -a -DBUG_NO_OWNER_CHECK aurora_system_comm.pml
+gcc -O2 -DSAFETY -o pan pan.c
+./pan
+spin -t -p -c -DBUG_NO_OWNER_CHECK aurora_system_comm.pml
+```
+
+The parameters (number of workers, jobs, crashes and delays) are explained at the top of the file.
 
 ## 1. Introduction
 
