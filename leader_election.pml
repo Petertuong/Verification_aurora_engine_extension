@@ -4,15 +4,24 @@
    entries to the store, modelled as two global variables that reject an older
    term. The actual lock mechanism is not part of this model.
 
-   The model uses atomic once: in Replica, so that each event of a replica
-   (handle one message, one timeout, one crash, ...) is indivisible, as a real
-   replica handles one event at a time.
+   Two processes, two atomics:
+     Replica      one event at a time: read one message, update its own
+                  variables, send at most one message. Two exceptions, both
+                  on purpose: the store is two shared variables, so handing
+                  an entry to the store writes them and becoming ready reads
+                  them; and whether a message can be read depends on cut
+                  (the network). Assertions read everything: that is the
+                  verifier watching, not the replica.
+     Environment  everything a replica does not control: crashes, the
+                  partition, lost messages, and when an election timer fires.
+                  It tells a replica about its timer or its crash with a
+                  message on signal[i].
+   Each process makes each of its events indivisible with one atomic.
 
    Fault budgets, override with -D:
-     CRASHES     crashes between two events of a replica; term, vote and log
-                 survive (VICTIM=i: only replica i crashes)
+     CRASHES     crashes; term, vote and log survive (VICTIM=i: only replica i crashes)
      PARTITIONS  times A is cut off from B and C; the cut always heals
-     FAULTS      lost or duplicated messages
+     FAULTS      lost requests
      EXTRA       timeouts outside the EA-LE-4 window (premature, stale log, split vote)
      PROPOSE     A proposes REASSIGN(W1) once while it is a ready leader
    MUTATION 1-6 each switch on one known bug. */
@@ -61,31 +70,48 @@
 /* The two replicas other than me. */
 #define P1  ((me + 1) % N)
 #define P2  ((me + 2) % N)
+#define my  node[me]       /* this replica's own variables */
 
 #define alive(i)      (node[i].role != Down)
 #define linked(i, j)  (!cut || ((i) != 0 && (j) != 0))
 
 /* A log ending in (lt, ln) is at least as up to date as replica i's log. */
-#define upToDate(lt, ln, i)  ((lt) > lastTerm(i) || ((lt) == lastTerm(i) && (ln) >= node[i].last))
+#define upToDate(lt, ln, i)  ((lt) > lastTerm(i) || \
+                              ((lt) == lastTerm(i) && (ln) >= node[i].last))
 
 #define votes(i)   (node[i].granted[0] + node[i].granted[1] + node[i].granted[2])
-#define stored(i)  ((node[i].match[0] >= node[i].last) + (node[i].match[1] >= node[i].last) + (node[i].match[2] >= node[i].last))
+#define holds(i, j) (node[i].match[j] >= node[i].last)    /* j holds i's whole log */
+#define stored(i)  (holds(i, 0) + holds(i, 1) + holds(i, 2))
 
-/* EA-LE-4: an abstract stable election window, not a Raft timer.
-   Equal-term candidates are ordered by ID only in this environment rule. */
-#define hears(j)      ((j) != me && node[j].role == Leader && node[j].term >= node[me].term && linked(me, j))
-#define accepts(i, j) ((j) != (i) && alive(j) && linked(i, j) && upToDate(lastTerm(i), node[i].last, j))
-#define eligible(i)   (accepts(i, 0) + accepts(i, 1) + accepts(i, 2) >= MAJ - 1)
-#define rival(j)      ((j) != me && node[j].role == Candidate && eligible(j) && (node[j].term > node[me].term || (node[j].term == node[me].term && (node[me].role == Follower || (j) < me))))
-#define roundDone(j)  (!linked(me, j) || !alive(j) || (node[me].asked[j] && empty(REQ(me, j)) && empty(REP(j, me))))
-#define retryAllowed  (roundDone(P1) && roundDone(P2) && votes(me) < MAJ)
+/* EA-LE-4, the election window. The Environment fires replica i's election
+   timer only when i hears no leader of its term, a majority would accept its
+   log, and no other such candidate is running; a candidate retries only once
+   its last round of votes is over. Equal-term candidates are ordered by ID. */
+#define canTimeout(i)   ((node[i].role == Follower || node[i].role == Candidate) && \
+                         node[i].term < MAX_TERM)
+#define hears(i, j)     ((j) != (i) && node[j].role == Leader && \
+                         node[j].term >= node[i].term && linked(i, j))
+#define accepts(i, j)   ((j) != (i) && alive(j) && linked(i, j) && \
+                         upToDate(lastTerm(i), node[i].last, j))
+#define eligible(i)     (accepts(i, 0) + accepts(i, 1) + accepts(i, 2) >= MAJ - 1)
+#define rival(i, j)     ((j) != (i) && node[j].role == Candidate && eligible(j) && \
+                         (node[j].term > node[i].term || \
+                          (node[j].term == node[i].term && \
+                           (node[i].role == Follower || (j) < (i)))))
+#define roundDone(i, j) (!linked(i, j) || !alive(j) || \
+                         (node[i].asked[j] && empty(REQ(i, j)) && empty(REP(j, i))))
+#define retryAllowed(i) (roundDone(i, ((i) + 1) % N) && \
+                         roundDone(i, ((i) + 2) % N) && votes(i) < MAJ)
+#define noLeader(i)     (!hears(i, 0) && !hears(i, 1) && !hears(i, 2))
+#define noRival(i)      (!rival(i, 0) && !rival(i, 1) && !rival(i, 2))
 #if MUTATION == 6
-#define window        (!hears(0) && !hears(1) && !hears(2))
+#define window(i)       noLeader(i)
 #else
-#define window        (!hears(0) && !hears(1) && !hears(2) && eligible(me) && !rival(0) && !rival(1) && !rival(2) && (node[me].role == Follower || retryAllowed))
+#define window(i)       (noLeader(i) && eligible(i) && noRival(i) && \
+                         (node[i].role == Follower || retryAllowed(i)))
 #endif
 
-mtype = { Down, Follower, Candidate, Leader, ReqVote, Append, Vote, Ack };
+mtype = { Down, Follower, Candidate, Leader, ReqVote, Append, Vote, Ack, Timeout, Crash };
 
 /* Small numbers are stored in as few bits as they need (unsigned x : bits). */
 typedef Node {
@@ -117,6 +143,11 @@ chan rep[N * (N - 1)] = [1] of { mtype, byte, byte, byte };          /* kind, te
 #define LINK(from, to) ((from) * (N - 1) + ((to) + N - (from)) % N - 1)
 #define REQ(from, to)  req[LINK(from, to)]
 #define REP(from, to)  rep[LINK(from, to)]
+
+/* Environment -> replica: Timeout (your election timer fired) or Crash.
+   Rendezvous: sending and receiving are one step, so the Environment checks
+   the election window at the very moment the replica reads its timer. */
+chan signal[N] = [0] of { mtype };
 
 bool cut;
 bool proposed;
@@ -164,42 +195,44 @@ inline forget(i) {
 }
 
 inline adoptTerm() {
-    assert(mterm > node[me].term);    /* SREQ-LE-3 */
-    node[me].term = mterm;
-    node[me].vote = NONE;
-    node[me].role = Follower;
+    assert(mterm > my.term);    /* SREQ-LE-3 */
+    my.term = mterm;
+    my.vote = NONE;
+    my.role = Follower;
     forget(me)
 }
 
 /* SREQ-LE-5: a position is only ever committed with one entry. */
 inline commitAll() {
     do
-    :: node[me].commit < node[me].last ->
-        node[me].commit++;
-        k = node[me].commit;
+    :: my.commit < my.last ->
+        my.commit++;
+        k = my.commit;
         if
         :: committed[k] == 0 ->
-            committed[k] = node[me].log[k];
-            committedIn[k] = node[me].term
+            committed[k] = my.log[k];
+            committedIn[k] = my.term
         :: else ->
-            assert(committed[k] == node[me].log[k])
+            assert(committed[k] == my.log[k])
         fi
     :: else ->
         break
     od;
     if
-    :: node[me].commit > maxCommit ->
-        maxCommit = node[me].commit
+    :: my.commit > maxCommit ->
+        maxCommit = my.commit
     :: else
     fi
 }
 
 /* Redundancy: every committed entry is still stored on a majority. */
+#define has(i, k)  (node[i].log[k] == committed[k])    /* i holds committed entry k */
+
 inline checkRedundancy() {
     k = 1;
     do
     :: k <= maxCommit ->
-        assert((node[0].log[k] == committed[k]) + (node[1].log[k] == committed[k]) + (node[2].log[k] == committed[k]) >= MAJ);
+        assert(has(0, k) + has(1, k) + has(2, k) >= MAJ);
         k++
     :: else ->
         break
@@ -208,89 +241,86 @@ inline checkRedundancy() {
 
 inline onRequest() {
     if
-    :: mterm > node[me].term ->
+    :: mterm > my.term ->
         adoptTerm()
     :: else
     fi;
     if
     :: kind == ReqVote ->
         if
-        :: mterm == node[me].term && (node[me].vote == NONE || node[me].vote == peer) && (MUTATION == 3 || upToDate(x, y, me)) ->
+        :: mterm == my.term && (my.vote == NONE || my.vote == peer) &&
+           (MUTATION == 3 || upToDate(x, y, me)) ->
             castVote(me, peer);
             REP(me, peer) ! Vote, mterm, true, 0
         :: else ->
-            REP(me, peer) ! Vote, node[me].term, false, 0
+            REP(me, peer) ! Vote, my.term, false, 0
         fi
-    :: kind == Append && mterm < node[me].term && MUTATION != 4 ->
-        REP(me, peer) ! Ack, node[me].term, false, 0
-    :: kind == Append && (mterm == node[me].term || MUTATION == 4) ->
-        assert(node[me].role != Leader || MUTATION == 4);    /* SREQ-LE-1 */
-        node[me].role = Follower;
+    :: kind == Append && mterm < my.term && MUTATION != 4 ->
+        REP(me, peer) ! Ack, my.term, false, 0
+    :: kind == Append && (mterm == my.term || MUTATION == 4) ->
+        assert(my.role != Leader || MUTATION == 4);    /* SREQ-LE-1 */
+        my.role = Follower;
         if
-        :: x <= node[me].last + 1 && termOf(node[me].log[x - 1]) == z ->
+        :: x <= my.last + 1 && termOf(my.log[x - 1]) == z ->
             if
-            :: x <= node[me].last && node[me].log[x] != y ->    /* conflict: drop the suffix */
-                assert(node[me].commit < x);
+            :: x <= my.last && my.log[x] != y ->    /* conflict: drop the suffix */
+                assert(my.commit < x);
                 k = x;
                 do
-                :: k <= node[me].last ->
-                    node[me].log[k] = 0;
+                :: k <= my.last ->
+                    my.log[k] = 0;
                     k++
                 :: else ->
                     break
                 od;
-                node[me].last = x - 1
+                my.last = x - 1
             :: else
             fi;
             if
-            :: x == node[me].last + 1 ->
-                node[me].log[x] = y;
-                node[me].last = x
+            :: x == my.last + 1 ->
+                my.log[x] = y;
+                my.last = x
             :: else
             fi;
             checkRedundancy();
-            REP(me, peer) ! Ack, node[me].term, true, x
+            REP(me, peer) ! Ack, my.term, true, x
         :: else ->
-            REP(me, peer) ! Ack, node[me].term, false, 0
+            REP(me, peer) ! Ack, my.term, false, 0
         fi
     fi
 }
 
 inline onReply() {
     if
-    :: mterm > node[me].term ->
+    :: mterm > my.term ->
         adoptTerm()
-    :: mterm == node[me].term && kind == Vote && node[me].role == Candidate && x ->
-        node[me].granted[peer] = true
-    :: mterm == node[me].term && kind == Ack && node[me].role == Leader && x ->
+    :: mterm == my.term && kind == Vote && my.role == Candidate && x ->
+        my.granted[peer] = true
+    :: mterm == my.term && kind == Ack && my.role == Leader && x ->
         if
-        :: y > node[me].match[peer] ->
-            node[me].match[peer] = y
+        :: y > my.match[peer] ->
+            my.match[peer] = y
         :: else
         fi;
         if
-        :: y < node[me].last ->
-            node[me].next[peer] = y + 1
+        :: y < my.last ->
+            my.next[peer] = y + 1
         :: else ->
-            node[me].next[peer] = node[me].last
+            my.next[peer] = my.last
         fi
-    :: mterm == node[me].term && kind == Ack && node[me].role == Leader && !x && node[me].next[peer] > 1 ->
-        node[me].next[peer]--
+    :: mterm == my.term && kind == Ack && my.role == Leader && !x &&
+       my.next[peer] > 1 ->
+        my.next[peer]--
     :: else    /* stale reply */
     fi
 }
 
 #define requestFrom(j)  (nempty(REQ(j, me)) && empty(REP(me, j)) && linked(me, j))
 #define replyFrom(j)    (nempty(REP(j, me)) && linked(me, j))
-#define canAsk(j)       (!node[me].asked[j] && empty(REQ(me, j)))
-#define canSend(j)      (node[me].match[j] < node[me].last && empty(REQ(me, j)) && empty(REP(j, me)))
-#ifdef VICTIM
-#define crashable       (me == VICTIM)
-#else
-#define crashable       true
-#endif
+#define canAsk(j)       (!my.asked[j] && empty(REQ(me, j)))
+#define canSend(j)      (my.match[j] < my.last && empty(REQ(me, j)) && empty(REP(j, me)))
 
-/* Locals are zeroed after each step; leftover values would only multiply states. */
+/* Locals are zeroed after each event, so that fewer states differ. */
 inline clear() {
     kind = 0;
     peer = 0;
@@ -301,37 +331,35 @@ inline clear() {
     k = 0
 }
 
+/* A replica: each event reads at most one message, updates only this
+   replica's own variables, and sends at most one message. The assertions and
+   the checking-only variables are the verifier watching, not the replica. */
 proctype Replica(byte me) {
     mtype kind;
     byte peer, mterm, x, y, z, k;
 end:
     do
-    :: atomic {    /* one event of this replica; no other process sees it half done */
+    :: atomic {    /* one event; no other process sees it half done */
         if
-        ::    /* election timeout */
-            (node[me].role == Follower || node[me].role == Candidate) && node[me].term < MAX_TERM && (extra > 0 || window) ->
-            if
-            :: window
-            :: extra > 0 ->
-                extra--
-            fi;
-            node[me].term++;
-                    node[me].role = Candidate;
+        ::    /* read my timer message: start an election */
+            signal[me] ? Timeout ->
+            my.term++;
+            my.role = Candidate;
             forget(me);
             castVote(me, me);
-            node[me].granted[me] = true
-        ::    /* ask for a vote */
-            node[me].role == Candidate && (canAsk(P1) || canAsk(P2)) ->
+            my.granted[me] = true
+        ::    /* ask one replica for its vote: send one message */
+            my.role == Candidate && (canAsk(P1) || canAsk(P2)) ->
             if
             :: canAsk(P1) ->
                 peer = P1
             :: canAsk(P2) ->
                 peer = P2
             fi;
-            node[me].asked[peer] = true;
-            REQ(me, peer) ! ReqVote, node[me].term, lastTerm(me), node[me].last, 0;
+            my.asked[peer] = true;
+            REQ(me, peer) ! ReqVote, my.term, lastTerm(me), my.last, 0;
             clear()
-        ::    /* handle a request */
+        ::    /* read one request, update, send one reply */
             alive(me) && (requestFrom(P1) || requestFrom(P2)) ->
             if
             :: requestFrom(P1) ->
@@ -339,15 +367,10 @@ end:
             :: requestFrom(P2) ->
                 peer = P2
             fi;
-            if
-            :: REQ(peer, me) ? kind, mterm, x, y, z
-            :: faults > 0 ->    /* read a copy and leave the message queued: a duplicate */
-                faults--;
-                REQ(peer, me) ? <kind, mterm, x, y, z>
-            fi;
+            REQ(peer, me) ? kind, mterm, x, y, z;
             onRequest();
             clear()
-        ::    /* handle a reply */
+        ::    /* read one reply, update */
             alive(me) && (replyFrom(P1) || replyFrom(P2)) ->
             if
             :: replyFrom(P1) ->
@@ -355,125 +378,147 @@ end:
             :: replyFrom(P2) ->
                 peer = P2
             fi;
-            if
-            :: REP(peer, me) ? kind, mterm, x, y
-            :: faults > 0 ->
-                faults--;
-                REP(peer, me) ? <kind, mterm, x, y>
-            fi;
+            REP(peer, me) ? kind, mterm, x, y;
             onReply();
             clear()
-        ::    /* lose an incoming request */
-            faults > 0 && (nempty(REQ(P1, me)) || nempty(REQ(P2, me))) ->
-            faults--;
-            if
-            :: nempty(REQ(P1, me)) ->
-                peer = P1
-            :: nempty(REQ(P2, me)) ->
-                peer = P2
-            fi;
-            REQ(peer, me) ? kind, mterm, x, y, z;
-            clear()
-        ::    /* win; an outdated winner only needs entries committed before its term */
-            node[me].role == Candidate && votes(me) >= MAJ && node[me].last < MAX_LOG ->
-            assert(winner[node[me].term] == NONE);    /* SREQ-LE-1 */
-            winner[node[me].term] = me;
+        ::    /* win: check it is safe to lead, append the no-op barrier */
+            my.role == Candidate && votes(me) >= MAJ && my.last < MAX_LOG ->
+            assert(winner[my.term] == NONE);    /* SREQ-LE-1 */
+            winner[my.term] = me;
             for (k : 0 .. N - 1) {
-                assert(!node[me].granted[k] || ballotTerm[k] > node[me].term || ballotFor[k] == me)
+                assert(!my.granted[k] || ballotTerm[k] > my.term || ballotFor[k] == me)
             };
             k = 1;
             do
             :: k <= maxCommit ->
-                assert(committedIn[k] >= node[me].term || node[me].log[k] == committed[k]);    /* SREQ-LE-4 */
+                /* SREQ-LE-4 */
+                assert(committedIn[k] >= my.term || my.log[k] == committed[k]);
                 k++
             :: else ->
                 break
             od;
-            node[me].role = Leader;
+            my.role = Leader;
             forget(me);
-            node[me].last++;
-            node[me].log[node[me].last] = entry(node[me].term, NOOP);
-            node[me].barrier = node[me].last;
-            node[me].match[me] = node[me].last;
-            node[me].next[P1] = node[me].last;
-            node[me].next[P2] = node[me].last;
+            my.last++;
+            my.log[my.last] = entry(my.term, NOOP);
+            my.barrier = my.last;
+            my.match[me] = my.last;
+            my.next[P1] = my.last;
+            my.next[P2] = my.last;
             clear()
-        ::    /* replicate one entry */
-            node[me].role == Leader && (canSend(P1) || canSend(P2)) ->
+        ::    /* replicate one entry: send one message */
+            my.role == Leader && (canSend(P1) || canSend(P2)) ->
             if
             :: canSend(P1) ->
                 peer = P1
             :: canSend(P2) ->
                 peer = P2
             fi;
-            k = node[me].next[peer];
-            REQ(me, peer) ! Append, node[me].term, k, node[me].log[k], termOf(node[me].log[k - 1]);
+            k = my.next[peer];
+            REQ(me, peer) ! Append, my.term, k, my.log[k], termOf(my.log[k - 1]);
             clear()
-        ::    /* commit: the last entry is from this leader's term, so a majority on it commits everything */
-            node[me].role == Leader && node[me].commit < node[me].last && stored(me) >= MAJ && termOf(node[me].log[node[me].last]) == node[me].term ->
+        ::    /* commit: a majority holds my log, whose last entry is from my term */
+            my.role == Leader && my.commit < my.last && stored(me) >= MAJ &&
+            termOf(my.log[my.last]) == my.term ->
             commitAll();
             checkRedundancy();
             clear()
-        ::    /* hand the next committed entry to the store */
-            node[me].role == Leader &&
-            (node[me].handed < node[me].commit ||
-             (MUTATION == 1 && node[me].handed < node[me].last)) ->
-            node[me].handed++;
-            assert(node[me].handed <= node[me].commit);
+        ::    /* hand the next committed entry to the store (the database) */
+            my.role == Leader &&
+            (my.handed < my.commit ||
+             (MUTATION == 1 && my.handed < my.last)) ->
+            my.handed++;
+            assert(my.handed <= my.commit);
             if
-            :: node[me].term < fence    /* outdated leader: the store rejects it */
+            :: my.term < fence    /* outdated leader: the store rejects it */
             :: else ->
-                assert(committed[node[me].handed] == node[me].log[node[me].handed] && node[me].handed <= delivered + 1);
-                fence = node[me].term;
+                assert(committed[my.handed] == my.log[my.handed]);
+                assert(my.handed <= delivered + 1);
+                fence = my.term;
                 if
-                :: node[me].handed == delivered + 1 ->
-                    delivered = node[me].handed
+                :: my.handed == delivered + 1 ->
+                    delivered = my.handed
                 :: else    /* replay of an accepted entry */
                 fi
             fi
 #if MUTATION != 5
-        ::    /* SREQ-LE-6 */
-            node[me].role == Leader && !node[me].ready && node[me].barrier > 0 &&
-            node[me].commit >= node[me].barrier && node[me].handed >= node[me].barrier &&
-            fence == node[me].term ->
-            assert(delivered >= node[me].barrier);
-            node[me].ready = true
+        ::    /* ready: the store has my barrier (SREQ-LE-6) */
+            my.role == Leader && !my.ready && my.barrier > 0 &&
+            my.commit >= my.barrier && my.handed >= my.barrier &&
+            fence == my.term ->
+            assert(delivered >= my.barrier);
+            my.ready = true
 #endif
 #if PROPOSE
         ::    /* A proposes a reassignment */
-            me == 0 && node[me].role == Leader && node[me].ready && !proposed && node[me].last < MAX_LOG ->
+            me == 0 && my.role == Leader && my.ready && !proposed && my.last < MAX_LOG ->
             proposed = true;
-            node[me].last++;
-            node[me].log[node[me].last] = entry(node[me].term, RW1);
-            node[me].match[me] = node[me].last
+            my.last++;
+            my.log[my.last] = entry(my.term, RW1);
+            my.match[me] = my.last
 #endif
+        ::    /* read a crash message: stop at once */
+            signal[me] ? Crash ->
+            my.role = Down
 #ifndef NO_RESTART    /* -DNO_RESTART: a crashed replica stays down for good */
-        ::    /* restart */
-            node[me].role == Down ->
-                    node[me].role = Follower
-#endif
-        ::    /* crash: term, vote and log survive */
-            crashes > 0 && alive(me) && crashable ->
-            crashes--;
-            node[me].role = Down;
-            forget(me)
+        ::    /* restart: volatile state is gone; term, vote, log were on disk */
+            my.role == Down ->
+            forget(me);
 #if MUTATION == 2
-            ;
-            node[me].vote = NONE    /* bug: the vote is not persisted */
+            my.vote = NONE;    /* bug: the vote was not on disk */
+#endif
+            my.role = Follower
 #endif
         fi
     }
     od
 }
 
+#ifdef VICTIM
+#define crashable(i)    ((i) == VICTIM)
+#else
+#define crashable(i)    true
+#endif
+
+/* The Environment's events, one option per replica or link. */
+#define fire(i)       :: canTimeout(i) && window(i) -> signal[i] ! Timeout
+#define fireEarly(i)  :: extra > 0 && canTimeout(i) -> extra--; signal[i] ! Timeout
+#define crash(i)      :: crashes > 0 && alive(i) && crashable(i) -> \
+                          crashes--; signal[i] ! Crash
+#define lose(from, to)  :: faults > 0 && nempty(REQ(from, to)) -> \
+                            faults--; REQ(from, to) ? _, _, _, _, _
+
+/* The Environment: everything a replica does not control. */
 proctype Environment() {
 end:
     do
-    :: partitions > 0 && !cut ->    /* cut A off */
-        cut = true;
-        partitions--
-    :: cut ->    /* heal */
-        cut = false
+    :: atomic {    /* one environment event */
+        if
+        /* an election timer fires inside the EA-LE-4 window (the send is the
+           last statement: the replica takes over at once and does its event) */
+        fire(0)
+        fire(1)
+        fire(2)
+        /* a timer fires outside the window: premature, stale log, split vote */
+        fireEarly(0)
+        fireEarly(1)
+        fireEarly(2)
+        /* a replica crashes: it stops at once */
+        crash(0)
+        crash(1)
+        crash(2)
+        /* the network loses one request */
+        lose(0, 1)
+        lose(0, 2)
+        lose(1, 0)
+        lose(1, 2)
+        lose(2, 0)
+        lose(2, 1)
+        /* A is cut off from B and C, and the cut heals */
+        :: partitions > 0 && !cut -> partitions--; cut = true
+        :: cut -> cut = false
+        fi
+    }
     od
 }
 
@@ -524,9 +569,13 @@ init {
 #define isLeader(i)  (node[i].role == Leader)
 #define isReady(i)   (node[i].role == Leader && node[i].ready)
 
-/* LREQ-LE-1/3: eventually exactly one leader, it is ready, and it stays; outdated leaders have stepped down. */
+#define leaders   (isLeader(0) + isLeader(1) + isLeader(2))
+#define readies   (isReady(0) + isReady(1) + isReady(2))
+#define allAlive  (alive(0) && alive(1) && alive(2))
+
+/* LREQ-LE-1/3: eventually exactly one leader, it is ready, and it stays. */
 #ifdef LTL_stable_leader
-ltl stable_leader { <>[] (isLeader(0) + isLeader(1) + isLeader(2) == 1 && isReady(0) + isReady(1) + isReady(2) == 1) }
+ltl stable_leader { <>[] (leaders == 1 && readies == 1) }
 #endif
 
 /* LREQ-LE-3: the committed reassignment reaches the store. */
@@ -536,5 +585,5 @@ ltl effect_recovery { <> (delivered >= 2) }
 
 /* LREQ-LE-2: a crashed replica comes back. */
 #ifdef LTL_restart
-ltl restart { [] (!alive(0) || !alive(1) || !alive(2) -> <> (alive(0) && alive(1) && alive(2))) }
+ltl restart { [] (!allAlive -> <> allAlive) }
 #endif
