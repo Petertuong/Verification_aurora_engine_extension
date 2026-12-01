@@ -1,0 +1,5 @@
+# Ignore everything ...
+*
+# ... except PROMELA models (and this file)
+!*.pml
+!.gitignore

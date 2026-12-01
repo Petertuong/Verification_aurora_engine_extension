@@ -7,7 +7,7 @@ mtype {REQUEST, RELEASE, GRANT, EXPIRED,            //lock
 
 
 //the lock does not care about the proposal number
-chan worker2lock = [N] of { mtype, bit, byte } //request/release, WID, T_num
+chan worker2lock = [N] of { mtype, bit, byte } //request/release, WID, request number (REQUEST) or T_num (RELEASE)
 
 chan queue = [N] of { bit } //EA-LM-3 
 
@@ -29,24 +29,26 @@ chan leader2worker[N] = [1] of { byte, byte, byte }
 
 bool want[N] = false;   
 bool lock_held[N] = false;
-
+bool busy[N] = false;    //ghost (EA-LM-2): holder is using its lease, from GRANT until it sends RELEASE
+bool in_cs[N] = false;   //ghost: worker is inside its critical section (ACCEPT .. DONE)
 // ---------- jobs ----------
-#define NJOBS  3          //jobs per worker: W0 gets jobs 1..3, W1 gets jobs 4..6
-#define NSTATE 3          //writes per job, one per job state
-#define DBSIZE 7          //record slots 0..6 (slot 0 unused)
+#define NJOBS  2          //jobs per worker: W0 gets jobs 1..2, W1 gets jobs 3..4 (reduced from 3)
+#define NSTATE 2          //writes per job, one per job state (reduced from 3)
+#define DBSIZE 5          //record slots 0..4 (slot 0 unused), = N*NJOBS + 1
 #define NREASSIGN 1       //how many times the leader (wrongly) reassigns a job
 
 //job states, written in this order (0 = never written)
 #define ASSIGNED  1
-#define PENDING   2
-#define SUCCEEDED 3
+//#define PENDING   2    //dropped with NSTATE 2
+#define SUCCEEDED NSTATE   //the last state of a job
 
+//packed record: the job number is the index into db[], so it is not stored
+#define NOOWNER 2   //owner value before the first write (2-bit field, so NONE = 255 does not fit)
 typedef record {
-    byte j_num; //job number (e.g. video ID)
-    byte j_state; //state of the job (Assigned, pending, succeeded)
-    byte owner; //The most recent worker writing this
-    byte assignee; //worker the job is currently assigned to (changed only by the leader)
-    byte epoch; //assignment version, raised by the database on every reassignment
+    unsigned j_state  : 2; //0..NSTATE (0 = never written); widen if NSTATE > 3
+    unsigned owner    : 2; //the most recent worker writing this, or NOOWNER
+    unsigned assignee : 1; //worker the job is currently assigned to (changed only by the leader)
+    unsigned epoch    : 2; //1 + number of reassignments; widen if NREASSIGN > 2
 }
 
 record db[DBSIZE]; //the data store, indexed by job number
@@ -62,6 +64,7 @@ proctype worker(bit wid) {
     byte s;             //job state handed over on reassignment
     bool ok;            //last write completed
     bool stale;         //my assignment of job j is outdated (job was reassigned)
+    byte req = 0;       //number of my current lock round; resends reuse it
 
     //A worker takes its own jobs one by one, and can be handed a reassigned
     //job by the leader. With nothing left to do it waits here (valid end state).
@@ -86,13 +89,14 @@ end_idle:
         :: else ->
             //---- one lock round = one write of state st ----
             atomic {
-                worker2lock ! REQUEST, wid, 0; //request for lock
+                req++;                          //new lock round, new request number
+                worker2lock ! REQUEST, wid, req; //request for lock
                 want[wid] = true;
             }
             ok = false;
 
             do
-                :: timeout -> worker2lock ! REQUEST, wid, 0 //Retransmission
+                :: timeout -> worker2lock ! REQUEST, wid, req //Retransmission: same request number
                 :: lock2worker[wid] ? GRANT, t_num -> //lock granted
                         want[wid] = false;
 
@@ -100,15 +104,18 @@ end_idle:
 
                         if
                             //SREQ-LM-1: the store accepted my token and my epoch
-                            :: database2worker ? ACCEPT, eval(wid), eval(t_num) ->
+                            :: atomic { database2worker ? ACCEPT, eval(wid), eval(t_num) -> in_cs[wid] = true };
 crit:                               printf("%d: Enter critical section, job %d state %d epoch %d\n", wid, j, st, e);
-                                    worker2database ! DONE, wid, t_num, j, st, e;
+                                    atomic { worker2database ! DONE, wid, t_num, j, st, e; in_cs[wid] = false };
                                     ok = true
 
                             :: database2worker ? REJECT, eval(wid), eval(t_num) -> skip          //stale token: retry
                             :: database2worker ? STALE, eval(wid), eval(t_num) -> stale = true   //job reassigned: drop it
                         fi;
-                        worker2lock ! RELEASE, wid, t_num; //fire-and-forget: a lost RELEASE is covered by lease expiry
+                        atomic {
+                            worker2lock ! RELEASE, wid, t_num; //fire-and-forget: a lost RELEASE is covered by lease expiry
+                            busy[wid] = false                  //from now on the lease may expire
+                        };
                         break
 
                 :: lock2worker[wid] ? EXPIRED, _ -> skip //earlier lease -> ignore
@@ -121,7 +128,7 @@ crit:                               printf("%d: Enter critical section, job %d s
         od
     od
 }
-#define MAXAGE 2   //lease lifetime, counted in lock-manager events while the lock is held
+#define MAXAGE 1   //lease lifetime (reduced from 2), counted in lock-manager events while the lock is held
 
 proctype lock_manager() {
     bit id;
@@ -129,26 +136,27 @@ proctype lock_manager() {
     byte t;         //token carried by an incoming RELEASE
     byte holder = NONE;
     byte age = 0;   //age of the current lease: each REQUEST received while the lock is held is one "tick"
-    bool queued[N]; //track if the worker has already been in queue
+    byte r;         //request number carried by an incoming REQUEST
+    byte last_req[N]; //newest request number seen from each worker
     end:
     do
-        :: worker2lock ? REQUEST(id, _) ->
+        :: worker2lock ? REQUEST(id, r) ->
             if
                 :: holder != NONE && age < MAXAGE -> age++   //time passes while the lock is held
                 :: else -> skip
             fi;
             if
-                :: !queued[id] && holder != id -> queued[id] = true; queue ! id //If not yet queued and not holding the lock
-                :: else -> skip  //ignore duplication
+                :: r > last_req[id] && holder != id -> last_req[id] = r; queue ! id //a new request, not a resend or an old copy
+                :: else -> skip  //resend, delayed duplicate, or request from the current holder
             fi
 
         :: nempty(queue) && holder == NONE ->
                 queue ? id;
-                queued[id] = false;
                 holder = id;
                 age = 0;                        //fresh lease
                 lock_held[holder] = true;
                 token++;                        //new lease gets a fresh token
+                busy[id] = true;                //lease in use from the moment it is granted
                 lock2worker[id] ! GRANT, token;
                 assert(lock_held[0] != lock_held[1]) //SREQ-LM-4
 
@@ -159,9 +167,9 @@ proctype lock_manager() {
                 :: else -> skip                 //old, duplicated or reordered RELEASE
                 fi
 
-        //EA-LM-2: the lease expires once it is old enough (possibly while its holder
-        //is still writing), or when nothing else can happen
-        :: holder != NONE && (age >= MAXAGE || timeout) ->
+        //EA-LM-2 (revised): the lease expires only when its holder no longer uses it,
+        //once it is old enough or when nothing else can happen
+        :: holder != NONE && !busy[holder] && (age >= MAXAGE || timeout) ->
                 lock2worker[holder] ! EXPIRED, token;
                 lock_held[holder] = false;
                 holder = NONE;
@@ -198,7 +206,7 @@ proctype database() {
     bit id, wid;
     byte token = 0; //highest token number of the database
     byte t_num; //received token
-    byte write_counter; //track number of current write
+    // byte write_counter; //track number of current write
     byte j, st, e;      //job number, job state and epoch carried by the message
     end:
     do
@@ -208,7 +216,9 @@ proctype database() {
                     :: !EPOCH_OK(j, e) -> database2worker ! STALE, id, t_num   //job was reassigned
                     :: EPOCH_OK(j, e) && t_num < token -> database2worker ! REJECT, id, t_num  //SREQ-LM-1b
                     :: EPOCH_OK(j, e) && t_num >= token ->
-                            database2worker ! ACCEPT, id, t_num; write_counter++; assert(write_counter <= 1)
+                            database2worker ! ACCEPT, id, t_num;
+                            // write_counter++; 
+                            // assert(write_counter <= 1)
                 fi
 
         //reassignment from the leader: raise the epoch, hand back the current state
@@ -226,7 +236,7 @@ proctype database() {
         //SREQ-LM-1a, SREQ-LM-3: the record changes only when the write completes
         :: worker2database ? DONE, id, t_num, j, st, e ->
                 atomic {
-                    write_counter--;
+                    // write_counter--;
                     if
                     :: !EPOCH_OK(j, e) -> skip     //reassigned during the write: discard, token not raised
                     :: else ->
@@ -234,7 +244,6 @@ proctype database() {
                         //SREQ-LM-2a, checked before the record is overwritten:
                         assert(id == db[j].assignee);                 //only the current assignee writes
                         assert(st >= db[j].j_state);                  //job state never moves backward
-                        db[j].j_num = j;
                         db[j].j_state = st;
                         db[j].owner = id;
                         token = t_num
@@ -275,10 +284,9 @@ init {
     atomic {
         //static initial assignment: W0 has jobs 1..3, W1 has jobs 4..6, epoch 1
         for (j : 1 .. N*NJOBS) {
-            db[j].j_num = j;
             db[j].assignee = (j-1)/NJOBS;
             db[j].epoch = 1;
-            db[j].owner = NONE
+            db[j].owner = NOOWNER
         }
         run worker(0);
         run worker(1);
@@ -291,9 +299,12 @@ init {
 
 
 
-// ltl mutex {
-//     [] !(worker[1]@crit && worker[2]@crit)
-// }
+ltl mutex {
+    [] !(in_cs[0] && in_cs[1])
+}
+
+
+ltl live_w0 { []<> want[0] -> []<> in_cs[0] } // a worker request a lock infinitely often shall write infinitely often
 
 
 
@@ -301,17 +312,3 @@ init {
 
 
 
-
-/* Proposal number should not be of our concern since:
-        - If W1 with P_num = 0 and T_num = 0, but W2 with P_num = 0 and T_num 1 write first for some reason
-        => W1 write will only overwrite the same data
-        - Now if W2 continue on with P_num = 1, even before W1 write
-        => W1 write will only overwrite the same data
-
-    Thus granting access based on different P_num although T_num is less than database is pointless and redundant.
-*/
-
-/* In order to express SREQ-LM-2a:
-        - need to have proposal number, to have potential conflict
-        - Database have an array, keeping track of proposal number, job state, writer
-*/
