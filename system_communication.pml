@@ -8,7 +8,7 @@
  *   - the lock gives mutual exclusion and every request is eventually granted
  *   - nobody fails while holding the lock
  *
- * Parameters (change with -D, e.g. spin -a -DNUMBER_OF_JOBS=3 aurora_system_comm.pml)
+ * Parameters (change with -D, e.g. spin -a -DNUMBER_OF_JOBS=3 system_communication.pml)
  *   NUMBER_OF_WORKERS  number of workers                                 (default 3)
  *   NUMBER_OF_JOBS     number of jobs the client submits                 (default 2)
  *   MAX_CRASH          how many workers may crash                        (default 1)
@@ -26,17 +26,17 @@
  *   - every job eventually reaches the client (LTL, needs -DCHECK_LIVENESS)
  *
  * How to run
- *   safety:    spin -a aurora_system_comm.pml
+ *   safety:    spin -a system_communication.pml
  *              gcc -O2 -DSAFETY -o pan pan.c && ./pan
- *   liveness:  spin -a -DCHECK_LIVENESS aurora_system_comm.pml
+ *   liveness:  spin -a -DCHECK_LIVENESS system_communication.pml
  *              gcc -O2 -DNFAIR=3 -o pan pan.c && ./pan -a -f
  *              (-DNFAIR=3: pan needs it for fairness with 3 or more workers)
- *   bug test:  spin -a -DBUG_NO_OWNER_CHECK aurora_system_comm.pml
+ *   bug test:  spin -a -DBUG_NO_OWNER_CHECK system_communication.pml
  *              gcc -O2 -DSAFETY -o pan pan.c && ./pan        (this one must fail)
  *              SPIN stops at the first violation it finds. That is either the
  *              leader's counter check or "no job is completed twice".
  *   To replay an error trail, use the same -D flags:
- *              spin -t -p -c <flags> aurora_system_comm.pml
+ *              spin -t -p -c <flags> system_communication.pml
  */
 
 #ifndef NUMBER_OF_WORKERS
@@ -61,10 +61,11 @@
 #define LEADER_ID  NUMBER_OF_WORKERS      /* workers have the ids 0 .. NUMBER_OF_WORKERS-1 */
 
 /* job states in the database */
-#define NOT_SUBMITTED  0
-#define PENDING        1
-#define ASSIGNED       2
-#define COMPLETED      3
+#define NOT_SUBMITTED           0
+#define PENDING                 1
+#define ASSIGNED                2
+// #define PARTIALLY_PROCESSED     3
+#define COMPLETED               3
 
 mtype = { SUBMIT, ACCEPTED, RESULT, ASSIGN, FINISHED };
 
