@@ -1,6 +1,5 @@
 # Ignore everything ...
 *
-# ... except the model (and this file)
-!lock.pml
-!Lock_NoJob.pml
+# ... except PROMELA models (and this file)
+!*.pml
 !.gitignore
