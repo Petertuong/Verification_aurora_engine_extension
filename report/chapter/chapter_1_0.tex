@@ -1,0 +1,20 @@
+% =====================================================================
+\section{Introduction}
+\label{sec:introduction}
+
+Transcoding or analysing a video takes a lot of computing time, so video
+processing is usually split across several machines that work in parallel.
+Once these machines share data and can fail independently, a new class of
+errors appears. Two nodes may update the same record at once, processes may
+wait for each other forever, or two nodes may both act as leader. These
+errors depend on rare timing, so ordinary testing rarely finds them and
+struggles to reproduce them.
+
+Model checking avoids this weakness by exploring every execution order of a
+finite model instead of a few chosen test runs. We use the \textsc{Spin}
+model checker and its language PROMELA to analyse \emph{Aurora Engine}, a
+simplified distributed video processing pipeline. The model covers locking, leader election and recovery of committed coordination
+decisions. Job-state and processing-epoch checks belong to LM. End-to-end
+scheduling, video execution and result delivery are outside the verification scope.
+
+

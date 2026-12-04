@@ -1,0 +1,35 @@
+% Role automaton of one replica in leader_election.pml (compile with pdflatex).
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,automata,fit,backgrounds}
+\begin{document}
+\begin{tikzpicture}[
+    >={Stealth[length=2.2mm]}, node distance=2.6cm and 3.6cm,
+    st/.style={draw, rounded corners=3pt, minimum width=2.7cm, minimum height=1cm,
+               align=center, font=\small},
+    lab/.style={font=\footnotesize, align=center, fill=white, inner sep=1.5pt}]
+  \node[st] (F) {Follower};
+  \node[st, right=of F] (C) {Candidate};
+  \node[st, below=of C] (L) {Leader\\[-1pt]\footnotesize\texttt{ready = false}};
+  \node[st, below=of F] (R) {Leader\\[-1pt]\footnotesize\texttt{ready = true}};
+  \node[st, left=2.4cm of F] (D) {Down};
+
+  \draw[->] ([yshift=2.5mm]F.east) -- node[lab, above=2pt] {\texttt{Timeout}: term${}+1$,\\vote for itself} ([yshift=2.5mm]C.west);
+  \draw[->] (C) edge[loop right, looseness=5] node[lab, right] (lp) {\texttt{Timeout}:\\term${}+1$} (C);
+  \draw[->] (C) -- node[lab, right] {votes $\geq 2$:\\append no-op\\(the barrier)} (L);
+  \draw[->] (L) -- node[lab, below=2pt] {barrier committed and\\handed to the store,\\\texttt{fence} = own term} (R);
+  \draw[->] ([yshift=-2.5mm]C.west) -- node[lab, below=2pt] {higher term, or\\\texttt{Append} of its term} ([yshift=-2.5mm]F.east);
+  \draw[->] (L.north west) -- node[lab, pos=0.5] {higher term} (F.south east);
+  \draw[->] (R) -- node[lab, left] {higher\\term} (F);
+  \draw[->] (D) -- node[lab, above] {restart} (F);
+
+  \begin{scope}[on background layer]
+    \node[draw, dashed, rounded corners=6pt, inner xsep=8pt, inner ysep=20pt,
+          fit=(F)(C)(L)(R)(lp)] (alive) {};
+    \node[font=\footnotesize, anchor=south west, inner sep=2pt] at (alive.north west) {alive};
+  \end{scope}
+  \draw[->, dashed] (alive.west |- R) -- node[lab, above] {\texttt{Crash}} (D.south |- R) -- (D.south);
+\end{tikzpicture}
+\end{document}

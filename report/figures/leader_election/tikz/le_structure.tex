@@ -1,0 +1,40 @@
+% Processes, channels and shared variables of leader_election.pml.
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[varqu,varl]{zi4}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\begin{document}
+\begin{tikzpicture}[
+    >={Stealth[length=2mm]},
+    proc/.style={draw, rounded corners=3pt, minimum width=2.6cm, minimum height=0.9cm,
+                 align=center, font=\small},
+    var/.style={draw, minimum width=3.2cm, minimum height=0.9cm, align=center, font=\small},
+    lab/.style={font=\footnotesize, align=center, fill=white, inner sep=1.2pt}]
+  \node[proc] (E) at (0,2.6) {Environment};
+  \node[proc] (A) at (-4.6,0) {Replica A (0)};
+  \node[proc] (B) at (0,0) {Replica B (1)};
+  \node[proc] (C) at (4.6,0) {Replica C (2)};
+  \node[var]  (S) at (0,-3.6) {store: \texttt{fence}, \texttt{delivered}};
+
+  % replica links: each line stands for one req and one rep channel per direction
+  \draw[<->] (A) -- node[lab] {\texttt{req}, \texttt{rep}} (B);
+  \draw[<->] (B) -- node[lab] {\texttt{req}, \texttt{rep}} (C);
+  \draw[<->] (A.south) to[out=-35, in=-145] node[lab, pos=0.5] {\texttt{req}, \texttt{rep}} (C.south);
+
+  % environment signals (rendezvous channels)
+  \draw[->, dashed] (E.south west) -- node[lab] {\texttt{signal[0]}} (A.north);
+  \draw[->, dashed] (E) -- node[lab] {\texttt{signal[1]}} (B);
+  \draw[->, dashed] (E.south east) -- node[lab] {\texttt{signal[2]}} (C.north);
+
+  % hand-off writes to the store
+  \draw[->, densely dotted] (A.south west) |- node[lab, pos=0.25] {hand-off} (S.west);
+  \draw[->, densely dotted] (C.south east) |- node[lab, pos=0.25] {hand-off} (S.east);
+  \draw[->, densely dotted] (B.south) -- ++(0,-0.5) -- node[lab, pos=0.75] {hand-off} (S.north);
+
+  % the partition
+  \draw[very thick, gray] (-2.6,0.75) -- (-2.6,-2.3);
+  \node[font=\footnotesize, gray, anchor=north] at (-2.6,-2.3) {\texttt{cut}};
+\end{tikzpicture}
+\end{document}

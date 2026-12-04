@@ -1,0 +1,223 @@
+\subsection{Locking Mechanism (LM)}
+\label{sec:dlm}
+\footnotetext{The distributed locking mechanism in this section is based
+on~\cite{youtube:Lp8oITg0MiI}.}
+\subsubsection{Overview}
+\label{sec:dlm-overview}
+\autoref{fig:dlm-context} shows the locking mechanism. Workers send their
+lock requests to the lock manager, which keeps them in a \emph{request queue}
+and serves them in FIFO order. 
+Four kinds of message are exchanged:
+
+\begin{itemize}
+    \item A lock request from a worker carries the message type (mtype)
+          \texttt{acquire}, \texttt{renew} or \texttt{release}, the worker
+          ID (WID) and a proposal number (P\#). A worker sends
+          \texttt{renew} to extend its lease before the TTL runs out.
+    \item A response from the lock manager carries the mtype
+          \texttt{granted}, \texttt{wait} or \texttt{expired}, the WID, the
+          token number (T\#) and the time to live (TTL) of the lease.
+          \texttt{wait} means the lock is held by another worker and the
+          request stays in the queue; \texttt{expired} means the worker's
+          lease has run out.
+    \item A write request from a worker carries the mtype \texttt{write},
+          the WID, the P\#, the T\# and the data to be written.
+    \item A response from the data store carries the mtype \texttt{accept}
+          or \texttt{reject}. The store rejects a write whose token is
+          stale (\reqref{SREQ-LM-1b}).
+\end{itemize}
+
+The lock manager increments the token number each time it grants the lock,
+so the token number works as a \emph{fencing token}. The data store remembers
+the highest token number it has accepted so far.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/lock-context.pdf}
+  \caption{Context diagram of the locking mechanism.}
+  \label{fig:dlm-context}
+\end{figure}
+
+\subsubsection{Safety Requirements}
+\label{sec:dlm-safety}
+We assume the following about the environment:
+
+\begin{reqtable}{Assumption}{Environmental assumptions of the locking mechanism.}{tab:ea-lm}
+  \reqRow{\reqdef{EA-LM-1}}{Messages may be lost, duplicated, reordered or delayed,
+        but not corrupted. A message that is sent again and again is
+        eventually delivered.}
+         {Without eventual delivery, none of the liveness requirements could
+        hold.}
+  \reqRow{\reqdef{EA-LM-2}}{A lease may expire while its holder still believes it
+        holds the lock, for example after a long pause.}
+         {The lock manager may then grant the lock to another worker while
+        the old holder still tries to write.}
+  \reqRow{\parbox[t]{\rqA}{\raggedright \reqanchor{EA-LM-2r}EA-LM-2\\(\textbf{Revised})}}{A lease never expires while its holder is using it, i.e. between the grant and the holder's release.}
+         {To satisfy \reqref{SREQ-LM-1a}, the lock\_manager will have to wait for the worker for some other period of time before granting the lock to new worker.}
+  \reqRow{\reqdef{EA-LM-3}}{The lock request queue never fails and keeps its contents
+        when nodes fail.}
+         {This keeps the model small.}
+\end{reqtable}
+
+Under these assumptions, the LM must meet safety requirements:
+
+\begin{reqtable}{Requirement}{Safety requirements of the locking mechanism.}{tab:sreq-lm}
+  \reqRow{\reqdef{SREQ-LM-1}}{A worker shall write to the data store only while it
+        holds the lock.}
+         {The lock is the only thing that orders writes from different
+        workers.}
+  \reqSub{\reqdef{SREQ-LM-1a}}{At most one worker shall write to the data store at a
+        time.}
+         {Two interleaved writes to the same job record could leave it in a
+        mixed state.}
+  \reqSub{\reqdef{SREQ-LM-1b}}{The data store shall reject a write whose token is
+        lower than the highest token the data store has accepted.}
+         {A lower token means the writer has lost the lock, for example
+        after a long pause, and may be writing stale data.}
+  \reqRow{\reqdef{SREQ-LM-3}}{Fencing tokens shall strictly increase, also across
+        leader changes.}
+         {\reqref{SREQ-LM-1b} only works if no leader ever reuses a token.}
+  \reqRow{\reqdef{SREQ-LM-4}}{The lock service shall give the lock to another worker
+        only after the holder has released it or its lease has expired.}
+         {Under \reqref[EA-LM-2r]{EA-LM-2 (revised)}, this must be achievable.}
+\end{reqtable}
+
+\subsubsection{Liveness Requirements}
+\label{sec:dlm-liveness}
+Finally, we turn to liveness properties. Examining \autoref{fig:liveness}, we saw that proving liveness property can come as a sequential order. Thus instead of proving each component, we decided to verify that \textit{"If a worker want to write in arbitrary many times, the worker shall enter critical section infinitely often"}, hence \reqref{LREQ-LM-0}.
+
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/liveness.pdf}
+    \caption{Liveness sequences}
+    \label{fig:liveness}
+\end{figure}
+
+\begin{reqtableplain}{Requirement}{Liveness requirements of the locking mechanism.}{tab:lreq-lm}
+  \reqRowPlain{\reqdef{LREQ-LM-0}}{A worker that want to write infinitely often shall
+        write infinitely often.}
+
+\end{reqtableplain}
+
+\subsubsection{Promela: Modeling}
+
+The modeling is demonstrated in \autoref{fig:seq1} and \autoref{fig:lease-release}. The 3 processes in \autoref{fig:seq1} are \textit{worker}, \textit{lock manager}, \textit{database}, plus a queue. 
+
+On main flow (\autoref{fig:seq1}), \textit{the worker} requests a lock to the \textit{lock manager}. The \textit{lock manager} will put the request in the queue, if the request is not duplicated. The \textit{lock manager} then processes the oldest request in the queue when the lock is free. Immediately after acquiring the lock, the \textit{worker }requests to write to the \textit{database}. The \textit{database }will grant WRITE if the \textit{worker's} token is higher than fencing token. When the\textit{ worker} finishes the job, the \textit{worker} announces to the \textit{database} to update the state, and announces to the \textit{lock manager} to release the lock. Throughout the main flow, the failure may occur arbitrary, stimulated by process \textit{env()} \textit{See \reqref{EA-LM-1}}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/seqDiagram1-One lock round per write.pdf}
+  \caption{Main Flow}
+  \label{fig:seq1}
+\end{figure}
+
+\autoref{fig:lease-release} describes how the \textit{lock manager} handle the RELEASE message. If the token number from the \textit{worker} does not match the fencing token, this mean duplication RELEASE has occured, and the \textit{lock manager} can safely ignore the message. Otherwise, accept the message as normal. Note that, by \reqref[EA-LM-2r]{EA-LM-2 (Revised)}, the lock expiration is relevant, only after the worker has done writing and attempted to release the lock.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/Lease release and expiration.pdf}
+  \caption{Lease release}
+  \label{fig:lease-release}
+\end{figure}
+
+This is how we demonstrate \textit{\reqref{EA-LM-1}} in Promela. We limit the number of faults occur to prevent such thing like infinite delay. REORDERED error is when the latest message got stolen by the environment and sent back again, putting the message at the back of the channel. LOST error is when the latest message got stolen without sending back the message. DUPLICATION is when \textit{env()} take a copy of the message, then send exactly the same message.
+
+
+\begin{lstlisting}[caption={Fault environment},label={lst:model1}]
+#define FAULTS 2                 // maximum faults
+byte faults = FAULTS;
+
+proctype env() {
+    mtype m; bit wid;            // message type, worker ID
+end:
+    do
+    :: atomic { faults > 0 && nempty(worker2lock) ->
+        worker2lock ? m, wid;
+        faults--;
+        if
+        // LOST
+        :: skip
+        // REORDERED
+        :: nfull(worker2lock) -> worker2lock ! m, wid
+        fi
+       }
+    // DUPLICATED
+    :: atomic { faults > 0 && nempty(worker2lock)
+                && nfull(worker2lock) ->
+        worker2lock ? <m, wid>;
+        faults--;
+        worker2lock ! m, wid
+       }
+    od
+}
+\end{lstlisting}
+
+\subsubsection{SPIN: Verification}
+\subsubsubsection{Counterexample}
+
+Our first counterexample which we stumble across, has demonstrated exactly \reqref{EA-LM-2}. A worker enter a critical section, but pause for some time, thus the lock expired. The lock manager therefore grant lock to another worker. The other worker still can safely request to write as its token is higher than the fencing token, leading to both worker enter critical section, violating \reqref{SREQ-LM-1}. Solving pre-mature timeout is difficult, as it will always come with a tradeoff. One of the solution is to make the whole write process as an atomic transaction. The consequence is that when a worker enter critical section, no process can run concurrently until the worker has done, introducing latency. Our system, however, is more reasonable to take this approach, thanks to its small scale. But if we want to be faithful to the initial design, using Redis, and also if we want to take into acount scalability, hence 
+
+    \textbf{The following proposed solution:} the lock\_manager will have to wait for the worker for some other period of time before granting the lock to new worker. 
+    
+    \textbf{The tradeoff}: depends on timing assumption, and it will not guarantee 100\% safety. However, in light of optimistic concurrency ( Violation occur in rare occasions), it will lessen latency in comparison with atomic write.
+
+SPIN, however, is limited in expressing the concept of time, where time can only be discretized. Consequentially, we have to introduce a ghost variable \textit{busy} in order to block any expiration in between the write session. This leads us to revising \reqref{EA-LM-2}:
+
+\textbf{``A lease never expires while its holder is using it, i.e.\ between the grant and the holder's release.''}
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/trace1.pdf}
+  \caption{Counterexample 1}
+  \label{fig:counterexample1}
+\end{figure}
+
+
+With process \textit{env()} added (as shown in \autoref{lst:model1}), we end up with a scenario where both the workers have already sent a request for lock, but both message got lost. The message has never reached the lock, and we haven't accounted for retransmission in worker, therefore both wait indefinitely. Therefore, we have to add retransmission if within the worker if the message have not been responded back for a while. But adding retransmission will come with a cost of duplication (expressed in \autoref{lst:model1}).
+
+When duplication and reordered happen at the same time, in \textit{counterexample 2}, resulting into the fact that a worker's lock got release immediately right after granted a lock, without acknowledgement from the worker. The \href{https://redis.io/docs/latest/commands/set/}{\textit{\textcolor{blue}{Redis Pattern}}} shows that the issue can be fixed, by releasing only when the the RELEASE message bears the matching token with the REQUEST message (in other word, the fencing token). 
+
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/counterexample3.pdf}
+    \caption{Counterexample 2}
+    \label{fig:counterexample3}
+\end{figure}
+
+
+\subsubsubsection{Result}
+
+With the fix, we sucessafully verify the system with no error. 
+
+\begin{table}[H]
+    \centering
+    \caption{SPIN verification results}
+    \label{tab:verification-results}
+    \begin{tabular}{llrrrrr}
+        \toprule
+        Property & Config & Errors & States stored & Depth & Memory & Time \\
+        \midrule
+        \multirow{2}{*}{\texttt{mutex}}   & NWRITES 2, FAULTS 2 & 0 & 548,105   & 305 & 164 MB & 0.6 s \\
+                                    & NWRITES 2, FAULTS 3 & 0 & 1,151,070 & 317 & 198 MB & 1.4 s \\
+        \midrule
+        \multirow{2}{*}{\texttt{live\_w0}} & NWRITES 2, FAULTS 2 & 0 & 1,388,653 & 305 & 209 MB & 2.5 s \\
+                                    & NWRITES 2, FAULTS 3 & 0 & 2,917,527 & 317 & 292 MB & 7.1 s \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The commands we used to run the verification:
+
+\begin{verbatim}
+spin -a Lock_NoJob.pml
+gcc -O2 -DCOLLAPSE -DMEMLIM=8000 -o pan pan.c
+./pan -a -N mutex   -m100000 > mutex.txt
+./pan -a -N live_w0 -m100000 > live_w0.txt
+\end{verbatim}
+
+This shows that we only use -DCOLLAPSE to compress roughly 29\% of the states, and the verification is still correct without any fairness assumption. Thanks to the fact that our model has been built to cope with \reqref{EA-LM-1} via retransmission, check request before queuing, using FIFO queue, lease expiry, etc.
+
+
+

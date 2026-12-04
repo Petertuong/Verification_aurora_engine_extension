@@ -1,0 +1,318 @@
+% =====================================================================
+%  Project report -- Verification of Concurrent Program Models
+%  Vietnamese-German University, Winter Term 2026/27
+%
+%  Compile with:  pdflatex -> bibtex -> pdflatex -> pdflatex
+%  (On Overleaf: just press Recompile, compiler = pdfLaTeX.)
+% =====================================================================
+\documentclass[12pt,a4paper]{article}          % A4, font size 12
+% ---------- Fill in your project data here ---------------------------
+\newcommand{\projecttitle}{Work Distribution}
+\newcommand{\groupmembers}{%
+  Tran Dinh Tuong (10423121)\\
+  Giang Vy Hao (10423037)\\
+  Dang Huu Trung Son (10423099)\\
+  Josias Buchli (10426803)}
+\newcommand{\submissiondate}{\today}
+% ---------------------------------------------------------------------
+
+% ---------- Encoding and font: Times New Roman -----------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}               % Times text and matching maths
+\usepackage{titlesec}
+
+% --- Extra heading level: \subsubsubsection  ->  "a. Title" on its own line ---
+\newcounter{subsubsubsection}[subsubsection]
+\renewcommand\thesubsubsubsection{\alph{subsubsubsection}}
+\def\theHsubsubsubsection{\thesubsubsection.\alph{subsubsubsection}} % unique link anchors
+\newcommand{\subsubsubsection}[1]{%
+  \par\addvspace{3.25ex plus 1ex minus .2ex}%
+  \refstepcounter{subsubsubsection}%
+  {\noindent\normalfont\normalsize\bfseries\thesubsubsubsection.\enspace #1\par}%
+  \nobreak\vspace{1ex plus .2ex}}
+\usepackage[varqu,varl]{zi4}                   % Inconsolata: narrow, clear monospace for code
+% ---------- Margins: 2.5 cm top/bottom/left, 4 cm right --------------
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=4cm]{geometry}
+
+% ---------- 1.5 line spacing, fully justified text -------------------
+\usepackage{setspace}
+\onehalfspacing                                % body text; floats and footnotes stay single-spaced
+\usepackage{microtype}                         % cleaner justification, fewer overfull lines
+\usepackage{indentfirst}                       % indent the first paragraph after a heading
+
+% ---------- Footnotes: 9 pt, justified, on the page where used -------
+\makeatletter
+\renewcommand{\footnotesize}{\@setfontsize\footnotesize{9}{11}}
+\makeatother
+
+% ---------- Lists -------------------------------------------------------
+\usepackage{enumitem}
+\setlist[itemize,1]{leftmargin=4em, label=\textbullet}
+\setlist[itemize,2]{leftmargin=3.5em}
+\setlist[itemize,3]{leftmargin=5em}
+\setlist[enumerate,1]{leftmargin=2em, label=\arabic*.}
+\setlist[enumerate,2]{leftmargin=3.5em, label=\alph*.}
+\setlist[enumerate,3]{leftmargin=5em, label=\roman*.}
+
+% ---------- Figures and tables ---------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}                             % [H] pins a float exactly where it is written
+\usepackage{placeins}                          % \FloatBarrier
+\usepackage{caption}
+\DeclareCaptionFont{tenpt}{\fontsize{10}{12}\selectfont}
+\captionsetup{font=tenpt,labelfont=bf,labelsep=colon}   % caption text 10 pt
+\captionsetup[table]{position=above,skip=6pt}           % table caption above
+\captionsetup[figure]{position=below,skip=6pt}          % figure caption below
+\usepackage{etoolbox}
+% Table and figure text: 10 pt, single-spaced (also for [H] floats)
+\AtBeginEnvironment{table}{\setstretch{1}\fontsize{10}{12}\selectfont}
+\AtBeginEnvironment{figure}{\setstretch{1}\fontsize{10}{12}\selectfont}
+
+% Convenience column types
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% ---------- Use-case table (gridded layout) ---------------------------
+\newcommand{\ph}{\textless placeholder\textgreater}
+\newlength{\ucW}\newlength{\ucA}\newlength{\ucB}\newlength{\ucC}\newlength{\ucD}\newlength{\ucE}
+% Purpose row: bold label, vertically centred, next to the description
+\newcommand{\ucPurpose}[1]{%
+  \multicolumn{1}{|>{\centering\arraybackslash}m{\ucA}|}{\textbf{Purpose}} &
+  \multicolumn{4}{m{\dimexpr\ucB+\ucC+\ucD+\ucE+6\tabcolsep+3\arrayrulewidth\relax}|}{#1}}
+% Two half-width cells: bold centred headings, then left-aligned content
+\newcommand{\ucHalfHead}[2]{%
+  \multicolumn{2}{|c|}{\textbf{#1}} & \multicolumn{3}{c|}{\textbf{#2}}}
+\newcommand{\ucHalf}[2]{%
+  \multicolumn{2}{|p{\dimexpr\ucA+\ucB+2\tabcolsep+\arrayrulewidth\relax}|}{\raggedright #1} &
+  \multicolumn{3}{p{\dimexpr\ucC+\ucD+\ucE+4\tabcolsep+2\arrayrulewidth\relax}|}{\raggedright #2}}
+% Scenario heading row with the Exception and Function column headings
+\newcommand{\ucStepHead}[1]{%
+  \multicolumn{3}{|c|}{\textbf{#1}} & \multicolumn{1}{c|}{\textbf{Exception}} &
+  \multicolumn{1}{c|}{\textbf{Function}}}
+% One scenario step: {step text}{exception}{function}
+\newcommand{\ucStep}[3]{%
+  \multicolumn{3}{|p{\dimexpr\ucA+\ucB+\ucC+4\tabcolsep+2\arrayrulewidth\relax}|}{\raggedright #1} & #2 & #3}
+% One row of the use-case overview table: {label}{primary actor(s)}{title}{description}
+\newcommand{\ucRow}[4]{\ref{#1} & #2 & #3\par\leftskip=1.5em #4 \\ \hline}
+% Full-width bold centred heading (Exception Case EC n)
+\newcommand{\ucFull}[1]{\multicolumn{5}{|c|}{\textbf{#1}}}
+
+% ---------- Variable tables (gridded layout) -----------------------------
+% Usage:
+%   \begin{vartable}
+%     \mvGroup{group name}{description}
+%     \mvVar{name}{type}{range}{units}{interpretation}        % member of a group (indented)
+%     \mvVarStatus{name}{type}{range}{units}{interpretation}  % member with a Status sub-row
+%     \mvTop{name}{type}{range}{units}{interpretation}        % stand-alone variable
+%   \end{vartable}
+\usepackage{multirow}
+\newlength{\mvA}\newlength{\mvB}\newlength{\mvC}\newlength{\mvD}\newlength{\mvE}
+\newlength{\mvExtra}\newsavebox{\mvBox}
+\newenvironment{vartable}{%
+  \setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}%
+  % Column widths: Name, Type, Range, Units; Physical Interpretation takes the rest
+  \setlength{\mvA}{2.7cm}\setlength{\mvB}{2.05cm}\setlength{\mvC}{2.75cm}\setlength{\mvD}{1.6cm}%
+  \setlength{\mvE}{\dimexpr\linewidth-\mvA-\mvB-\mvC-\mvD-10\tabcolsep-6\arrayrulewidth\relax}%
+  \begin{tabular}{|L{\mvA}|L{\mvB}|L{\mvC}|L{\mvD}|L{\mvE}|}
+  \hline
+  & & & & \multicolumn{1}{c|}{\textbf{Physical}} \\
+  \multicolumn{1}{|c|}{\textbf{Name}} & \multicolumn{1}{c|}{\textbf{Type}} &
+  \multicolumn{1}{c|}{\textbf{Range}} & \multicolumn{1}{c|}{\textbf{Units}} &
+  \multicolumn{1}{c|}{\textbf{Interpretation}} \\ \hline}
+  {\end{tabular}}
+\newcommand{\mvGroup}[2]{\multicolumn{4}{|l|}{#1} & #2 \\ \hline}
+\newcommand{\mvVar}[5]{\hspace*{0.6em}#1 & #2 & #3 & #4 & #5 \\ \hline}
+\newcommand{\mvTop}[5]{#1 & #2 & #3 & #4 & #5 \\ \hline}
+% The interpretation spans both sub-rows; if it needs more than two lines,
+% the Status sub-row is made taller automatically so nothing overflows.
+\newcommand{\mvVarStatus}[5]{%
+  \global\setbox\mvBox\vtop{\hsize=\mvE\raggedright\strut #5\strut}%
+  \global\mvExtra=\dimexpr\ht\mvBox+\dp\mvBox-2\dimexpr\arraystretch\baselineskip\relax\relax
+  \hspace*{0.6em}#1 & #2 & #3 & #4 & \multirow[t]{2}{=}{\raggedright #5} \\ \cline{2-4}
+  & Status & \textbullet\,Invalid, Valid & &
+  \ifdim\mvExtra>0pt \rule[-\dimexpr\mvExtra+0.3\dimexpr\arraystretch\baselineskip\relax\relax]{0pt}{1pt}\fi
+  \\ \hline}
+
+% ---------- Requirement tables (gridded layout) -----------------------
+% Usage:
+%   \begin{reqtable}{first column heading}{caption}{label}
+%     \reqRow{ID}{text}{rationale}        % requirement / assumption
+%     \reqSub{ID}{text}{rationale}        % sub-requirement (same layout)
+%   \end{reqtable}
+%   reqtableplain: same, but without the Rationale column ({ID}{text} only)
+\newcommand{\reqRow}[3]{\mbox{#1} & #2 & #3 \\ \hline}
+\newcommand{\reqSub}[3]{\mbox{#1} & #2 & #3 \\ \hline}
+\newcommand{\reqRowPlain}[2]{\mbox{#1} & #2 \\ \hline}
+\newlength{\rqA}\newlength{\rqB}
+% The caption goes below the table; \nopagebreak keeps the lead-in sentence
+% on the same page as its table.
+\newenvironment{reqtable}[3]{%
+  \nopagebreak
+  \def\rqCaption{\captionsetup{position=below}\caption{#2}\label{#3}}%
+  \begin{table}[H]
+  \centering
+  \renewcommand{\arraystretch}{1.25}%
+  \setlength{\rqA}{2.45cm}%
+  \setlength{\rqB}{\dimexpr(\linewidth-\rqA-6\tabcolsep-4\arrayrulewidth)/2\relax}%
+  \begin{tabular}{|L{\rqA}|L{\rqB}|L{\rqB}|}
+  \hline
+  \multicolumn{1}{|c|}{\textbf{ID}} & \multicolumn{1}{c|}{\textbf{#1}} &
+  \multicolumn{1}{c|}{\textbf{Rationale}} \\ \hline}
+  {\end{tabular}\rqCaption\end{table}}
+\newenvironment{reqtableplain}[3]{%
+  \nopagebreak
+  \def\rqCaption{\captionsetup{position=below}\caption{#2}\label{#3}}%
+  \begin{table}[H]
+  \centering
+  \renewcommand{\arraystretch}{1.25}%
+  \setlength{\rqA}{2.45cm}%
+  \setlength{\rqB}{\dimexpr\linewidth-\rqA-4\tabcolsep-3\arrayrulewidth\relax}%
+  \begin{tabular}{|L{\rqA}|L{\rqB}|}
+  \hline
+  \multicolumn{1}{|c|}{\textbf{ID}} & \multicolumn{1}{c|}{\textbf{#1}} \\ \hline}
+  {\end{tabular}\rqCaption\end{table}}
+
+% ---------- Code listings (PROMELA) ----------------------------------
+\usepackage{listings}
+\lstdefinelanguage{Promela}{
+  morekeywords={active,assert,atomic,bit,bool,break,byte,chan,d_step,do,else,
+    fi,goto,if,init,inline,int,ltl,mtype,never,od,of,proctype,run,short,
+    skip,timeout,typedef,unless,unsigned,xr,xs,true,false,printf},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]"
+}
+\lstset{
+  language=Promela,
+  basicstyle=\ttfamily\fontsize{10}{12}\selectfont,
+  keywordstyle=\bfseries,
+  commentstyle=\color{black!60},               % grey comments (Inconsolata has no italic)
+  columns=fixed,                               % every character one cell wide -> columns line up
+  basewidth=0.5em,                             % matches Inconsolata's character width
+  keepspaces=true,
+  tabsize=4,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\ttfamily\fontsize{8}{10}\selectfont,
+  numbersep=8pt,
+  frame=single,
+  breaklines=true,
+  breakatwhitespace=true,
+  captionpos=b,
+  xleftmargin=2.5em,
+  framexleftmargin=2em
+}
+
+% ---------- IEEE referencing -----------------------------------------
+\usepackage{cite}                              % [1], [2]-[4] style numeric citations
+\usepackage{xcolor}                            % needed for \textcolor{}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref} % clickable references, coloured text (no boxes)
+\providecommand*{\lstlistingautorefname}{Listing}
+\renewcommand*{\sectionautorefname}{Section}
+\renewcommand*{\subsectionautorefname}{Section}
+\renewcommand*{\subsubsectionautorefname}{Section}
+% Requirement / assumption IDs: \reqdef marks where an ID is defined, \reqref links a mention to it
+\newcommand{\reqanchor}[1]{\raisebox{2.5ex}[0pt][0pt]{\hypertarget{req:#1}{}}}
+\newcommand{\reqdef}[1]{\reqanchor{#1}#1}
+\DeclareRobustCommand{\reqref}[2][]{\if\relax\detokenize{#1}\relax\hyperlink{req:#2}{#2}\else\hyperlink{req:#1}{#2}\fi}
+\pdfstringdefDisableCommands{\def\reqref#1{#1}}
+
+% =====================================================================
+\begin{document}
+
+% ---------- Cover page (not numbered) --------------------------------
+\begin{titlepage}
+  \centering
+  \vspace*{1.5cm}
+  {\LARGE\bfseries \projecttitle \par}
+  \vspace{1.2cm}
+  by \par
+  \vspace{0.8cm}
+  \groupmembers \par
+  \vspace{2.2cm}
+  Project report submitted in partial fulfilment of the\\
+  requirements for a graded credit for the module \par
+  \vspace{0.8cm}
+  {\Large\bfseries Verification of Concurrent Program Models \par}
+  \vspace{0.8cm}
+  in Winter Term 2026/27 \par
+  \vspace{1.2cm}
+  Submission Date: \submissiondate \par
+  \vspace{0.8cm}
+  Module Instructor: Prof.\ Dr.-Ing.\ Ruth Schorr \par
+  \vspace{0.3cm}
+  Vietnamese-German University \par
+  \vfill
+\end{titlepage}
+
+% ---------- Front matter: lowercase Roman numerals, starting at ii ---
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+\tableofcontents
+\clearpage
+
+% ---------- Main matter: Arabic numerals, starting at 1 --------------
+\pagenumbering{arabic}
+
+\input{chapter/chapter_1_0}
+\input{chapter/chapter_2_0}
+\input{chapter/chapter_2_1}
+\input{chapter/chapter_2_2}
+\input{chapter/chapter_3_0}
+\input{chapter/chapter_3_1}
+\input{chapter/chapter_3_2}
+\input{chapter/chapter_3_3}
+\input{chapter/chapter_4_0}
+\input{chapter/chapter_4_1}
+
+% ---------- References (IEEE style, numbered by order of citation) ----
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{IEEEtran}
+\bibliography{ref_template}
+
+% ---------- Declaration -------------------------------------------------
+\clearpage
+\section*{Declaration}
+\addcontentsline{toc}{section}{Declaration}
+
+I hereby declare that I am responsible for my identified contributions to
+the project report, the PROMELA model, the formal specifications, and the
+verification results. I have clearly acknowledged all sources and external
+assistance used in preparing my contributions, including the use of
+generative AI tools. Generative AI tools may have been used to support my
+work. However, I have critically reviewed and verified all AI-generated
+content included in my contributions. I understand the submitted work and
+take full responsibility for its correctness. I have properly cited all
+material taken from other sources, whether quoted directly or paraphrased.
+I further declare that this project report and the submitted code have not
+previously been submitted as part of another examination.
+
+\vspace{1cm}
+
+% One row per group member; also records who contributed what.
+\begin{table}[H]
+  \centering
+  \caption{Identified contributions and signatures of the group members.}
+  \label{tab:contributions}
+  \renewcommand{\arraystretch}{2.2}
+  \begin{tabular}{p{3.6cm}p{5.2cm}p{3.2cm}}
+    \toprule
+    Name & Contributions & Date, signature \\
+    \midrule
+    Tran Dinh Tuong  & & \\
+    Giang Vy Hao & & \\
+    Dang Huu Trung Son  & & \\
+    Josias Buchli & & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\end{document}

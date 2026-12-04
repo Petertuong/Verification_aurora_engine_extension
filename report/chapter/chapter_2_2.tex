@@ -1,0 +1,19 @@
+\subsection{System Goals}
+\label{sec:goals}
+
+\begin{itemize}
+  \item \reqdef{G1}: Each job is assigned to at most one worker at a time, is
+        completed exactly once, and its result reaches the client.
+  \item \reqdef{G2}: The job data in the shared database stays consistent, because
+        only one node at a time may modify it.
+  \item \reqdef{G3}: Committed coordination decisions remain available after
+        recoverable leadership changes.
+  \item \reqdef{G4}: The system never deadlocks, and every node that requests the
+        database lock eventually receives it.
+  \item \reqdef{G5}: At most one leader is elected per term. After a recoverable
+        leader failure, leadership and coordination eventually resume
+        under the leader-election progress assumptions.
+\end{itemize}
+
+
+

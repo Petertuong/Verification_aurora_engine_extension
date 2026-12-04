@@ -3,3 +3,18 @@
 # ... except PROMELA models (and this file)
 !*.pml
 !.gitignore
+
+# Look inside folders; the files in them are still ignored unless listed below
+!*/
+
+# The GitHub Actions workflow
+!.github/workflows/*.yml
+
+# The report sources. main.pdf and the LaTeX build files stay ignored,
+# because GitHub Actions builds the PDF.
+!report/**/*.tex
+!report/**/*.bib
+!report/figures/**/*.pdf
+
+# Editor tool settings
+.serena/

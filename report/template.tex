@@ -1,0 +1,87 @@
+% % Note of distributed lock mechanism
+
+% We assume the following about the environment:
+
+% \begin{itemize}
+%     \item EA-DLM-1: Messages may be lost, duplicated, reordered or delayed, but not corrupted.
+
+%     \textbf{Rationale: } This reflects the assumption for Raft based protocol to work.
+    
+%     \item EA-DLM-2: A pre-mature timeout may occur.
+
+%     \textbf{Rationale: } The leader can falsely grant the lock  to another worker when other worker is still holding the lock.
+
+    
+%     \item EA-DLM-3: The network may partition. But there must be at least one partition account for the majority of nodes, \i.e. in this case, 2 out of 3.
+
+%     \textbf{Rationale: } A leader may still alive while both the followers got partitioned, believing that the leader has failed where as the worker is still communicating to the isolated leader. But it is impossible to move forward if leader re-election can't be reached.
+
+%     %Woker should request again to another replica, if not leader, that replica should indicate which replica is the new leader.
+
+%     \item EA-DLM-4: Only one candidate present at a time during leader re-election.
+
+%     \textbf{Rationale: } Usually, if two or more candidates present at the same time (EA-DLM-2), and consensus can't be reach, each will have a randomized election timeout. This can be abstracted away in SPIN.
+    
+%     \item EA-DLM-5: Any node may fail at any time.
+    
+%     \textbf{Rationale: } This is the whole point of fault tolerant mechanism. But it should comply with EA-DLM-2.
+
+%     \item EA-DLM-6: The lock request queue never fails and keeps its contents when nodes fail.
+
+%     \textbf{Rationale: } To reduce complexity of modeling.
+    
+% \end{itemize}
+
+% Under these assumptions, the DLM must meet six safety requirements:
+
+% \begin{itemize}
+%   \item SREQ-DLM-1: A worker shall write to the data store only while it
+%         holds the lock.
+%     \begin{itemize}
+%       \item SREQ-DLM-1a: At most one worker shall write to the data store at a time.
+      
+%       \textbf{Rationale:} The storage raises its sequence number only when a write completes, so the next lock holder has to wait for that write to finish.
+
+
+%       \item SREQ-DLM-1b: The data store shall reject a write whose token is lower than the highest token it has accepted.
+      
+%       \textbf{Rationale:} A lower token means the writer has lost the lock, for example after a long pause, and may be writing stale data. 
+
+%     \end{itemize}
+
+%   \item SREQ-DLM-2: The data store shall stay consistent in every reachable
+%         state, i.e.\ the following invariants shall hold:
+%     \begin{itemize}
+%       \item SREQ-DLM-2a: A job's state shall only move forward, from
+%             \emph{pending} to \emph{assigned} to \emph{done}.
+%     \end{itemize}
+
+%   \textbf{Rationale:} Each invariant is an integrity rule behind goal G5,
+%   checked over the data store variables.
+
+%   \item SREQ-DLM-3: Fencing tokens shall strictly increase, also across
+%         leader changes.
+
+%   \textbf{Rationale:} SREQ-DLM-3 only works if no leader ever reuses a token.
+
+%   \item SREQ-DLM-4: The lock service shall give the lock to another worker
+%         only after the holder has released it or its lease has expired, also
+%         across leader changes.
+
+%   \textbf{Rationale:} Because of EA-DLM-1 and EA-DLM-2, a paused worker may
+%   still believe it holds an expired lock. The service itself must never
+%   record two overlapping leases; SREQ-DLM-3 handles the stale worker.
+% \end{itemize}
+
+% It must also meet four liveness requirements:
+
+% \begin{itemize}
+%   \item LREQ-DLM-1: After the leader crashes, the followers shall eventually
+%         elect a new one.
+%   \item LREQ-DLM-2: A worker that requests to write infinitely often shall
+%         write infinitely often.
+%   \item LREQ-DLM-3: A worker whose request is in the queue shall eventually
+%         receive the lock.
+%   \item LREQ-DLM-4: A worker that requests the lock infinitely often shall
+%         receive the lock infinitely often.
+% \end{itemize}

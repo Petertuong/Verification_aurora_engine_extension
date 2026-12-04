@@ -1,0 +1,32 @@
+name: Build report
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'report/**.tex'
+      - 'report/**.bib'
+      - '.github/workflows/build_report.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build report PDF
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Compile LaTeX document
+        uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: report
+          root_file: main.tex
+
+      - name: Upload PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: report/main.pdf

@@ -1,0 +1,444 @@
+\subsection{System Communication (SC)}
+\label{sec:sc}
+
+\subsubsection{Overview}
+\label{sec:sc-overview}
+
+System communication covers the path a job takes through Aurora Engine, from
+the moment the client submits it until its result arrives back at the client,
+and the way the leader keeps jobs moving when workers fail. Four participants
+take part: the \emph{client}, the \emph{leader}, the \emph{workers} and the
+\emph{shared database}, which stores one record per job with its state and
+the worker that owns it. Here the lock and the leader are treated as given
+services. How the lock is granted and how a leader is elected is the subject
+of \autoref{sec:dlm} and \autoref{sec:le}. This separation lets us check the
+job flow on its own, without the state space of the other two mechanisms.
+
+The participants exchange five kinds of message:
+
+\begin{itemize}
+  \item \texttt{SUBMIT(job)} from the client hands a new job to the leader.
+  \item \texttt{ACCEPTED(job)} from the leader confirms that the job has been
+        stored in the database.
+  \item \texttt{ASSIGN(job)} from the leader gives the job to one worker.
+  \item \texttt{FINISHED(w, job)} from worker $w$ reports that the result of
+        the job has been saved.
+  \item \texttt{RESULT(job)} from the leader delivers the result to the
+        client.
+\end{itemize}
+
+In addition, every worker sends periodic \emph{heartbeats} to the leader, so
+that the leader can tell whether the worker is still alive.
+
+In the database, a job moves through the states \emph{not submitted},
+\emph{pending}, \emph{assigned} and \emph{completed}. The only step backwards
+is from assigned to pending, when the leader takes a job away from a failed
+worker. \autoref{fig:sc-flow} shows the normal path of a job:
+
+\begin{enumerate}[nosep]
+  \item The client sends \texttt{SUBMIT}. The leader stores the job as
+        \emph{pending} and answers with \texttt{ACCEPTED}.
+  \item As soon as a job is pending and a worker is idle, the leader records
+        the job as \emph{assigned} to this worker and sends \texttt{ASSIGN}.
+  \item The worker checks in the database that it still owns the job and
+        encodes the video. Before it saves the result, it checks the owner a
+        second time and only then marks the job as \emph{completed}.
+  \item The worker reports \texttt{FINISHED}. The leader marks the worker as
+        idle again and sends \texttt{RESULT} to the client.
+\end{enumerate}
+
+Every access to the database, marked with a lock symbol in
+\autoref{fig:sc-flow}, happens while the accessing node holds the lock.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=12.8cm,keepaspectratio]{figures/system-communication.pdf}
+  \caption{Activity diagram of the system communication. Steps with a lock
+    symbol access the database while holding the lock; the flash symbols
+    mark where a worker may fail.}
+  \label{fig:sc-flow}
+\end{figure}
+
+Workers can fail, and the leader notices this only through missing
+heartbeats. A missing heartbeat has two possible causes that the leader
+cannot tell apart: the worker has crashed, or it is still running and only
+its heartbeats are late. In both cases the leader \emph{presumes} the worker
+dead and gives it no further jobs. If the worker was busy, the leader looks
+up its job in the database. An unfinished job goes back to \emph{pending}
+and is handed to another worker. A completed job means that the worker saved
+its result but failed before reporting it, so the leader sends the result to
+the client itself. A worker that is merely late may still be encoding a job
+that has already been handed on. Its second owner check ensures that its
+outdated result is discarded instead of overwriting the job.
+
+\subsubsection{Safety Requirements}
+\label{sec:sc-safety}
+
+We assume the following about the environment:
+
+\begin{reqtable}{Assumption}{Environmental assumptions of the system communication.}{tab:ea-sc}
+  \reqRow{\reqdef{EA-SC-1}}{Messages between the client, the leader and the
+        workers may be delayed, but are not lost, duplicated or reordered
+        within a channel.}
+         {This separates the job flow from network faults, which are covered
+        by \reqref{EA-LM-1} and \reqref{EA-LE-1}.}
+  \reqRow{\reqdef{EA-SC-2}}{There is exactly one leader and it never fails.}
+         {Leader failures are the subject of \autoref{sec:le}.}
+  \reqRow{\reqdef{EA-SC-3}}{At most one node holds the lock at a time, every
+        lock request is eventually granted, and no node fails while holding
+        the lock.}
+         {This is the service we expect from the locking mechanism
+        (\autoref{sec:dlm}).}
+  \reqRow{\reqdef{EA-SC-4}}{A worker may crash, or its heartbeats may arrive
+        too late while it keeps running. A worker fails at most once, and at
+        least one worker never fails.}
+         {The leader cannot tell the two cases apart. If every worker failed,
+        no job could finish.}
+  \reqRow{\reqdef{EA-SC-5}}{The leader eventually notices missing heartbeats.
+        A worker that is presumed dead gets no new jobs.}
+         {Otherwise the job of a crashed worker would be stuck, and a late
+        worker could get back a job it is still working on.}
+  \reqRow{\reqdef{EA-SC-6}}{The shared database never fails.}
+         {This keeps the model small.}
+\end{reqtable}
+
+Under these assumptions, the SC must meet five safety requirements:
+
+\begin{reqtable}{Requirement}{Safety requirements of the system communication.}{tab:sreq-sc}
+  \reqRow{\reqdef{SREQ-SC-1}}{A node shall access the job data only while it
+        holds the lock.}
+         {This includes the leader and read-only accesses, so no node ever
+        sees a half-written job record (\reqref{G2}).}
+  \reqRow{\reqdef{SREQ-SC-2}}{The leader's bookkeeping shall agree with the
+        database in every reachable state: a job the leader counts as pending
+        is pending in the database, and a job it believes a worker is
+        processing is recorded for that worker.}
+         {The leader assigns jobs based on its own view. If this view drifts
+        away from the database, a job could be lost or processed twice
+        (\reqref{G1}, \reqref{G2}).}
+  \reqRow{\reqdef{SREQ-SC-3}}{A job shall be completed at most once.}
+         {A worker that was wrongly presumed dead may still be working on a
+        job that another worker has taken over (\reqref{G1}, \reqref{G2}).}
+  \reqRow{\reqdef{SREQ-SC-4}}{The client shall receive at most one result
+        per job, and only after the job was accepted and completed.}
+         {The leader can learn about a completed job either from the worker
+        or, if the worker failed before reporting it, from the database
+        (\reqref{G1}).}
+  \reqRow{\reqdef{SREQ-SC-5}}{The system shall never deadlock.}
+         {Goal \reqref{G4}. Waiting for new work after every job is done is
+        not a deadlock.}
+\end{reqtable}
+
+\subsubsection{Liveness Requirements}
+\label{sec:sc-liveness}
+
+A system that never does anything would satisfy every safety requirement.
+The liveness requirement therefore demands that the job flow actually makes
+progress. It relies on the lock eventually granting every request
+(\reqref{EA-SC-3}), on at least one worker that never fails
+(\reqref{EA-SC-4}) and on the leader eventually noticing failed workers
+(\reqref{EA-SC-5}).
+
+\begin{reqtableplain}{Requirement}{Liveness requirement of the system communication.}{tab:lreq-sc}
+  \reqRowPlain{\reqdef{LREQ-SC-1}}{Every submitted job shall eventually be
+        completed and its result shall reach the client (\reqref{G1}).}
+\end{reqtableplain}
+
+\subsubsection{Promela: Modeling}
+\label{sec:scmodeling}
+
+The model in \texttt{modeling/system\_communication.pml} consists of one
+\texttt{Client}, one \texttt{Leader} and \texttt{NUMBER\_OF\_WORKERS}
+\texttt{Worker} processes, which \texttt{init} starts together. Four
+parameters set the size of the model. By default there are three workers
+and two jobs, at most one worker may crash (\texttt{MAX\_CRASH}) and at most
+one may be wrongly presumed dead (\texttt{MAX\_DELAY}). The model does not
+compile unless $\texttt{MAX\_CRASH}+\texttt{MAX\_DELAY}<\texttt{NUMBER\_OF\_WORKERS}$,
+which guarantees that at least one worker never fails (\reqref{EA-SC-4}).
+
+\paragraph{Channels.}
+The processes communicate only over the channels in
+\autoref{tab:sc-channels}. All of them are buffered, reliable and FIFO
+(\reqref{EA-SC-1}), and they are large enough that a send never blocks. Each
+worker has its own channel for \texttt{ASSIGN} with room for one message.
+Before the leader sends a job, it asserts that the worker has no unread job
+left.
+
+\begin{table}[H]
+  \centering
+  \caption{Channels of the system communication model ($W$ workers, $J$ jobs).}
+  \label{tab:sc-channels}
+  \begin{tabular}{lcl}
+    \toprule
+    Channel & Capacity & Messages \\
+    \midrule
+    \texttt{client\_to\_leader}    & $J$  & \texttt{SUBMIT(job)} \\
+    \texttt{leader\_to\_client}    & $2J$ & \texttt{ACCEPTED(job)}, \texttt{RESULT(job)} \\
+    \texttt{leader\_to\_worker[w]} & $1$  & \texttt{ASSIGN(job)} \\
+    \texttt{worker\_to\_leader}    & $W$  & \texttt{FINISHED(w, job)} \\
+    \texttt{heartbeat\_timeout}    & $W$  & ID of a failed worker \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Database and lock.}
+The database is an array \texttt{db} with one record per job, which holds
+the job's state and its owner (\texttt{NOBODY} if no worker owns it). The
+lock manager is replaced by a single variable \texttt{lock\_holder}
+(\autoref{lst:sc-lock}); the full lock protocol is verified separately in
+\autoref{sec:dlm}. Taking the lock is one atomic step, but the critical
+sections themselves are \emph{not} atomic, so other processes keep running
+while a node works on the database. Only the lock keeps them away. Every
+critical section starts with \texttt{assert(lock\_holder == id)}, and
+\texttt{release\_lock} checks the same before it frees the lock
+(\reqref{SREQ-SC-1}).
+
+\begin{lstlisting}[caption={Stand-in for the lock manager},label={lst:sc-lock}]
+inline acquire_lock(id) {
+  atomic { lock_holder == NOBODY -> lock_holder = id }
+}
+inline release_lock(id) {
+  d_step { assert(lock_holder == id); lock_holder = NOBODY }
+}
+\end{lstlisting}
+
+\paragraph{Client.}
+The client submits all jobs and collects the replies. For every
+\texttt{RESULT} it asserts that the job was accepted before and that no
+result has arrived for it yet (\reqref{SREQ-SC-4}). Once it holds a result
+for every job, it sets the variable \texttt{client\_done}, which the
+liveness check observes.
+
+\paragraph{Leader.}
+The leader is a loop with one guarded branch per event: a new
+\texttt{SUBMIT}, a pending job together with an idle worker, a
+\texttt{FINISHED} report, and a heartbeat timeout. Besides the database, it
+keeps its own view of the system: which worker is busy with which job, which
+workers it presumes dead, how many jobs are pending and how many workers are
+idle, and which results it has already sent. To assign a job, the leader
+takes the lock, searches the database for the first pending job and the first
+idle worker that is not presumed dead, and asserts that both exist. This
+assertion fails as soon as the leader's counters disagree with the database
+(\reqref{SREQ-SC-2}). A \texttt{FINISHED} report normally comes from a worker
+that is busy with exactly this job. Otherwise it must be a late report from a
+worker the leader has already given up on, which is asserted as well. All
+results go out through \texttt{send\_result}, which sends each result only
+once and only for a job that was completed exactly once
+(\reqref{SREQ-SC-4}).
+
+\paragraph{Failing workers.}
+\textsc{Spin} has no notion of time, so heartbeats are not modelled as
+messages. Instead, a failing worker puts its ID into the channel
+\texttt{heartbeat\_timeout}, and the leader reads it at some arbitrary later
+point. That point is the heartbeat timeout. Because the leader may read the
+channel at any time, every possible timeout delay is covered. The inline
+\texttt{crash} makes a worker stop for good, while \texttt{heartbeat\_delay}
+reports a timeout but lets the worker keep running. Both send the same
+message, so the leader cannot distinguish them (\reqref{EA-SC-4}). A worker
+may fail while it waits for work, while it encodes the video, or after it has
+saved its result but before it reports it. It never fails inside a critical
+section (\reqref{EA-SC-3}). The global counters \texttt{crash\_count} and
+\texttt{delay\_count} bound the number of failures, and a local flag ensures
+that each worker fails at most once.
+
+\paragraph{Reassigning a job.}
+When the leader reads a timeout, it marks the worker as presumed dead
+(\reqref{EA-SC-5}). If the worker was idle, there is simply one idle worker
+less. Otherwise, the leader checks in the database how far the worker got
+(\autoref{lst:sc-timeout}). A job that is still assigned goes back to the
+pending jobs and will be given to another worker. A completed job was saved
+but never reported, so the leader sends the missing result itself. Since
+\texttt{send\_result} remembers which results were sent, the client never
+receives a result twice, even if a late worker reports the same job
+afterwards (\reqref{SREQ-SC-4}).
+
+\begin{lstlisting}[caption={The leader handles a heartbeat timeout},label={lst:sc-timeout}]
+acquire_lock(LEADER_ID);
+{
+  assert(lock_holder == LEADER_ID && db[job].worker == w);
+  db_state = db[job].state;
+  if
+  :: db_state == ASSIGNED ->   // not finished, back to the queue
+       db[job].state = PENDING;
+       db[job].worker = NOBODY;
+       pending++
+  :: else ->                   // finished, but not reported
+       assert(db_state == COMPLETED)
+  fi
+};
+release_lock(LEADER_ID);
+if
+:: db_state == COMPLETED -> send_result(job)
+:: else -> skip
+fi
+\end{lstlisting}
+
+\paragraph{Owner check.}
+A worker that was wrongly presumed dead keeps running and still holds its old
+job, although the leader may already have given that job to another worker.
+The worker therefore checks the owner of the job twice: when it receives
+\texttt{ASSIGN}, and again under the lock right before it saves the result
+(\autoref{lst:sc-owner}). The job is marked as completed only if the database
+still records it as assigned to this worker. The array
+\texttt{times\_completed} counts how often each job is completed, and the
+assertion after the increment detects a second completion
+(\reqref{SREQ-SC-3}).
+
+\begin{lstlisting}[caption={The worker saves its result},label={lst:sc-owner}]
+acquire_lock(me);
+{
+  assert(lock_holder == me);                    // SREQ-SC-1
+  still_mine = (db[job].state == ASSIGNED && db[job].worker == me);
+  if
+  :: still_mine ->
+       db[job].state = COMPLETED;
+       db[job].worker = me;
+       times_completed[job]++;
+       assert(times_completed[job] == 1)        // SREQ-SC-3
+  :: else -> skip
+  fi
+};
+release_lock(me);
+\end{lstlisting}
+
+\subsubsection{SPIN: Verification}
+\label{sec:sc-verification}
+
+\autoref{tab:sc-checks} lists how each requirement is checked in the model.
+The safety requirements are expressed as assertions and checked together in
+one exhaustive run. Freedom from deadlock (\reqref{SREQ-SC-5}) is checked
+with \textsc{Spin}'s search for invalid end states. The labels
+\texttt{end\_loop} in the leader and \texttt{end\_waiting} in the workers
+mark the places where waiting forever is correct: once all jobs are done,
+the leader and the remaining workers wait for work that never comes. Any
+other blocked state is reported as a deadlock. The liveness requirement
+\reqref{LREQ-SC-1} is the LTL formula \texttt{all\_jobs\_done}, which is
+only compiled in with \texttt{-DCHECK\_LIVENESS}.
+
+\begin{table}[H]
+  \centering
+  \caption{How the requirements of the system communication are checked.}
+  \label{tab:sc-checks}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{lY}
+    \toprule
+    Requirement & Check in the model \\
+    \midrule
+    \reqref{SREQ-SC-1} & \texttt{assert(lock\_holder == id)} at the start of
+      every critical section and in \texttt{release\_lock}. \\
+    \reqref{SREQ-SC-2} & Assertions in the leader: a pending job and an idle
+      worker exist whenever its counters say so; the job of a timed-out
+      worker is recorded for that worker and is assigned or completed; a
+      submitted job is new; a worker has no unread job when it gets a new
+      one; an unexpected \texttt{FINISHED} comes from a presumed-dead
+      worker. \\
+    \reqref{SREQ-SC-3} & \texttt{assert(times\_completed[job] == 1)} when a
+      worker saves its result. \\
+    \reqref{SREQ-SC-4} & Assertions in the client on \texttt{ACCEPTED} and
+      \texttt{RESULT}, and in \texttt{send\_result}. \\
+    \reqref{SREQ-SC-5} & Search for invalid end states. \\
+    \reqref{LREQ-SC-1} & \texttt{ltl all\_jobs\_done \{ <> client\_done \}} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsubsection{Counterexample}
+
+To make sure that the owner check is really needed, and that the assertions
+are able to catch its absence, the model can be compiled with
+\texttt{-DBUG\_NO\_OWNER\_CHECK}. The worker then skips the second owner
+check and saves its result unconditionally. \textsc{Spin} reports a
+violation after only 3,459 states. \autoref{tab:sc-cex} follows job~1
+through the trail. Job~0 is processed normally by W0, and a crash of W2 at
+the start of the trail plays no direct role, so both are left out.
+
+\begin{table}[H]
+  \centering
+  \caption{Trail found by \textsc{Spin} without the owner check, followed for job~1.}
+  \label{tab:sc-cex}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\linewidth}{|c|Y|L{2.8cm}|c|}
+    \hline
+    \textbf{Step} & \multicolumn{1}{c|}{\textbf{What happens}} &
+    \multicolumn{1}{c|}{\textbf{Job 1 in database}} &
+    \texttt{pending} \\ \hline
+    1 & W1's heartbeats start to arrive too late, but W1 keeps running. The
+        leader has not noticed yet. & not submitted & 0 \\ \hline
+    2 & The leader stores job~1 and gives it to W1, which confirms that it
+        owns the job and starts encoding. & assigned to W1 & 0 \\ \hline
+    3 & The leader notices the timeout, presumes W1 dead and puts job~1 back
+        into the queue. & pending & 1 \\ \hline
+    4 & W1 finishes. Without the owner check, it saves its result anyway. &
+        completed by W1 & 1 \\ \hline
+    5 & The leader wants to assign the pending job, but finds none in the
+        database. \textbf{\reqref{SREQ-SC-2} is violated.} &
+        completed by W1 & 1 \\ \hline
+  \end{tabularx}
+\end{table}
+
+The late worker W1 overwrites a job that the leader has already put back
+into the queue. The leader still counts one pending job, but the database no
+longer holds one, so the assertion in the assignment branch fails. Had the
+leader handed job~1 to W0 before W1 saved its result, both workers would have
+completed the job, which the assertion for \reqref{SREQ-SC-3} detects. In both
+cases the lock works correctly in every step: each access to the database is
+protected, and yet the job data become inconsistent. Mutual exclusion only
+orders the accesses; it cannot tell whether a worker is still entitled to
+write. The owner check answers exactly this question. It plays the same role
+for job records that the fencing token plays for the data store in
+\autoref{sec:dlm}.
+
+\subsubsubsection{Result}
+
+With the owner check in place, \textsc{Spin} explores the complete state
+space of the default configuration without finding an error
+(\autoref{tab:sc-results}). The liveness formula holds both with and without
+weak fairness. That it holds without fairness follows from the structure of
+the model: every loop either consumes a message or uses up a bounded supply
+of jobs and failures, so every run eventually stops. Since the client has no
+end label, a run can only stop in a valid end state once the client has
+received all results, and invalid end states are already excluded by the
+safety run. The other configurations we tried, with up to three jobs and up
+to two failing workers, showed no errors either.
+
+\begin{table}[H]
+  \centering
+  \caption{\textsc{Spin} results for the system communication in the default
+    configuration (three workers, two jobs, one crash, one late worker). The
+    last run is compiled with \texttt{-DBUG\_NO\_OWNER\_CHECK}.}
+  \label{tab:sc-results}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Run & Errors & States stored & Depth & Memory & Time \\
+    \midrule
+    Safety                  & 0 & 1,588,749 & 220 & 337 MB & 1.6 s \\
+    Liveness, no fairness   & 0 & 1,585,512 & 425 & 339 MB & 3.6 s \\
+    Liveness, weak fairness & 0 & 1,585,512 & 425 & 348 MB & 13.1 s \\
+    \midrule
+    Safety, no owner check  & 1 & 3,459     & 152 & 134 MB & 0.02 s \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+We used \textsc{Spin} 6.5.3 with exhaustive search and its default partial
+order reduction. The commands were the following; for the last row of
+\autoref{tab:sc-results}, \texttt{-DBUG\_NO\_OWNER\_CHECK} is added to the
+first command.
+
+\begin{verbatim}
+spin -a system_communication.pml
+gcc -O2 -DSAFETY -o pan pan.c
+./pan -m100000
+
+spin -a -DCHECK_LIVENESS system_communication.pml
+gcc -O2 -DNFAIR=3 -o pan pan.c
+./pan -m100000 -a          # without fairness
+./pan -m100000 -a -f       # with weak fairness
+\end{verbatim}
+
+These results hold under the assumptions in \autoref{tab:ea-sc}. In
+particular, they rely on a lock that provides mutual exclusion
+(\reqref{EA-SC-3}, which in turn needs \reqref[EA-LM-2r]{EA-LM-2 (Revised)})
+and on a leader that never changes (\reqref{EA-SC-2}). The job flow has not
+been verified together with the real lock manager or with leader failover.
+

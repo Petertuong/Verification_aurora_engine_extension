@@ -1,0 +1,19 @@
+\subsection{System Context}
+\label{sec:context}
+
+\autoref{fig:aurora-context} shows Aurora Engine in its environment. The
+system consists of the leader, the worker nodes, the lock manager and the
+shared database. Only the \textbf{client} talks to it directly, by submitting
+jobs to the current leader and receiving status updates and results. The
+\textbf{users} reach the system only through the client. The
+\textbf{underlying infrastructure} of machines and network sits below it,
+and its failures, such as crashed nodes or lost heartbeats, are what the
+system must tolerate.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{figures/aurora-engine-system-overview.pdf}
+  \caption{High-level system overview of Aurora Engine.}
+  \label{fig:aurora-context}
+\end{figure}
+

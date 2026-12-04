@@ -1,0 +1,64 @@
+% One run of the crash-of-A configuration, following a SPIN trail.
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[varqu,varl]{zi4}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\begin{document}
+\begin{tikzpicture}[>={Stealth[length=2mm]},
+    head/.style={draw, rounded corners=2pt, minimum width=2.4cm, minimum height=0.8cm,
+                 align=center, font=\small},
+    msg/.style={font=\footnotesize, inner sep=1.5pt, fill=white},
+    note/.style={font=\footnotesize, align=left, anchor=west, fill=white, inner sep=1pt},
+    stp/.style={font=\footnotesize\bfseries, anchor=east}]
+  \def\xA{0} \def\xB{4.2} \def\xC{8.4} \def\xS{12.6}
+  \foreach \x/\n/\s in {\xA/Replica A/{leader, term 1}, \xB/Replica B/{follower, term 1},
+                        \xC/Replica C/{follower, term 1}, \xS/Store/{\texttt{delivered = 1}}} {
+    \node[head] at (\x,0) {\n\\[-2pt]\footnotesize \s};
+    \draw[densely dashed, gray] (\x,-0.4) -- (\x,-14.6);
+  }
+  % 1: crash of A
+  \node[stp] at (-1.6,-1.0) {1};
+  \draw[->, thick] (-1.3,-1.0) -- node[msg, above] {\texttt{Crash}} (\xA,-1.0);
+  \node[note] at (\xA+0.1,-1.3) {Down};
+  % 2: timeout of B
+  \node[stp] at (-1.6,-2.0) {2};
+  \draw[->, thick] (\xB-1.5,-2.0) -- node[msg, above] {\texttt{Timeout}} (\xB,-2.0);
+  \node[note] at (\xB+0.1,-2.0) {term 2, candidate, votes for itself};
+  % 3: vote
+  \node[stp] at (-1.6,-3.0) {3};
+  \draw[->] (\xB,-3.0) -- node[msg, above] {\texttt{ReqVote}(2; last term 1, last 2)} (\xC,-3.0);
+  \node[note] at (\xC+0.1,-3.2) {adopts term 2; B's log is\\at least as new: votes for B};
+  \draw[->] (\xC,-3.8) -- node[msg, above] {\texttt{Vote}(2, yes)} (\xB,-3.8);
+  % 4: win
+  \node[stp] at (-1.6,-4.7) {4};
+  \node[note] at (\xB+0.1,-4.7) {2 votes: leader of term 2; appends a no-op of term 2 at\\index 3, which becomes its barrier};
+  % 5: replication, one entry per message
+  \node[stp] at (-1.6,-5.9) {5};
+  \draw[->] (\xB,-5.9) -- node[msg, above] {\texttt{Append}(index 3, prev.\ term 1)} (\xC,-5.9);
+  \node[note] at (\xC+0.1,-5.9) {index 2 missing};
+  \draw[->] (\xC,-6.6) -- node[msg, above] {\texttt{Ack}(no)} (\xB,-6.6);
+  \draw[->] (\xB,-7.3) -- node[msg, above] {\texttt{Append}(index 2, \texttt{REASSIGN(W0)})} (\xC,-7.3);
+  \draw[->] (\xC,-8.0) -- node[msg, above] {\texttt{Ack}(yes, 2)} (\xB,-8.0);
+  \draw[->] (\xB,-8.7) -- node[msg, above] {\texttt{Append}(index 3, no-op)} (\xC,-8.7);
+  \draw[->] (\xC,-9.4) -- node[msg, above] {\texttt{Ack}(yes, 3)} (\xB,-9.4);
+  % 6: commit
+  \node[stp] at (-1.6,-10.2) {6};
+  \node[note] at (\xB+0.1,-10.2) {B and C hold indexes 1 to 3 and the last entry is\\from term 2: B commits indexes 2 and 3};
+  % 7: hand-off
+  \node[stp] at (-1.6,-11.2) {7};
+  \draw[->, densely dotted] (\xB,-11.2) -- node[msg, above] {index 1 (replay, ignored)} (\xS,-11.2);
+  \node[note] at (\xS+0.1,-11.2) {\texttt{fence = 2}};
+  \draw[->, densely dotted] (\xB,-11.9) -- node[msg, above] {index 2, \texttt{REASSIGN(W0)}} (\xS,-11.9);
+  \node[note] at (\xS+0.1,-11.9) {\texttt{delivered = 2}};
+  \draw[->, densely dotted] (\xB,-12.6) -- node[msg, above] {index 3, no-op} (\xS,-12.6);
+  \node[note] at (\xS+0.1,-12.6) {\texttt{delivered = 3}};
+  % 8: ready
+  \node[stp] at (-1.6,-13.3) {8};
+  \node[note] at (\xB+0.1,-13.3) {barrier delivered: \texttt{ready = true}};
+  % 9: restart of A
+  \node[stp] at (-1.6,-14.1) {9};
+  \node[note] at (\xA+0.1,-14.1) {restarts as follower; term, vote and log were kept};
+\end{tikzpicture}
+\end{document}

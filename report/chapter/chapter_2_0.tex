@@ -1,0 +1,17 @@
+% =====================================================================
+%  Body, part 1: requirements
+% =====================================================================
+\section[System Overview]
+{System Overview\footnotemark}
+\footnotetext{The structure of this section follows the guidelines of Lempia
+and Miller~\cite{lempia2009requirements}.}
+\label{sec:overview}
+
+Aurora Engine processes video jobs on a cluster of nodes. A client submits
+jobs to a \emph{leader}, which hands them out to \emph{worker nodes} and
+reports each job's status back to the client. If the leader fails, a leader
+election (\autoref{sec:le}) chooses a new one. Replicas use election timeouts to suspect leader failure; a missing heartbeat
+is not proof that the leader has crashed.
+The job list and job states live in a \emph{shared database}, and a node may
+access it only while holding the lock issued by the \emph{lock manager}.
+

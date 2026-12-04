@@ -1,0 +1,211 @@
+\clearpage
+\subsection{Leader Election Mechanism (LE)}
+\label{sec:le}
+
+\subsubsection{Overview}
+\label{sec:le-overview}
+
+The leader of Aurora Engine makes the coordination decisions of the
+cluster, for example that a job is taken away from a failed worker and
+given to another one. If a single machine played this role, its crash
+would stop all job assignment, and every decision it had made but not yet
+written to the shared database would be lost. We therefore run the leader
+role on three \emph{replicas}, called A, B and C. At any time at most one
+of them acts as leader; the other two keep copies of its decisions so that
+one of them can take over. Workers take no part in the election. The rules
+follow the Raft consensus algorithm~\cite{ongaro2014search}. This section
+introduces the terms we need and states the requirements; the PROMELA model
+follows in \autoref{sec:lemodeling}.
+
+\paragraph{Terms and votes.}
+Time is divided into numbered \emph{terms}. Each replica stores its current
+term. Each follower runs an \emph{election timer}, which the leader
+normally keeps resetting with its messages. When the timer expires, the
+replica suspects that the leader has failed and starts an
+\emph{election}: it increases its term by one, becomes a \emph{candidate},
+votes for itself and asks the other two replicas for their votes. A replica
+votes for at most one candidate per term and stores this vote on disk. A
+candidate that receives the votes of a \emph{majority}, two of the three
+replicas including itself, becomes the leader of that term. Every message
+carries the term of its sender. A replica that receives a message with a
+higher term adopts that term and becomes a \emph{follower}, so a leader
+that has been replaced gives up as soon as it hears from the newer term.
+
+Why three replicas? Two majorities must share at least one replica, since
+that replica votes only once per term and so prevents two leaders in the
+same term (\autoref{fig:le-quorum}). For a majority of size $q$ out of $N$
+replicas this needs $2q > N$. To keep a majority when $f$ replicas have
+failed, we also need $q \le N - f$. Both together give $N \ge 2f + 1$, so
+tolerating one failed replica needs three replicas with a majority of two.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\linewidth]{figures/leader_election/LE_Quorum_Intersection.pdf}
+  \caption{Two candidates in the same term. Their majorities would share
+    replica B, and B votes only once, so only one of them can win.}
+  \label{fig:le-quorum}
+\end{figure}
+
+\paragraph{Log and commitment.}
+Each replica keeps a \emph{log}, a numbered list of \emph{entries}. An entry
+holds a command and the term in which a leader created it. The commands
+of interest are reassignment decisions, which we write as
+\texttt{REASSIGN(W0)} and \texttt{REASSIGN(W1)}; the model does not
+interpret them. The leader appends new entries to its own log and copies
+them to the followers. Once the leader knows that a majority of replicas
+stores an entry, the entry is \emph{committed}. A committed entry must never
+be lost or replaced, because the leader may already have acted on it. A
+committed entry is stored on at least two replicas, so it survives the
+crash of any single replica.
+
+A candidate must not win if its log lacks a committed entry. A replica
+therefore votes for a candidate only if the candidate's log is \emph{at least
+as up to date} as its own: the term of the candidate's last entry is higher,
+or it is equal and the candidate's log is at least as long. Since a
+committed entry is stored on a majority and a winner needs a majority of
+votes, at least one voter holds the entry and refuses a candidate that does
+not have it~\cite{ongaro2014search}.
+
+\paragraph{Hand-off to the store and the ready leader.}
+A committed decision has an effect only when it reaches the shared database,
+which we call the \emph{store} in this section. The leader \emph{hands off}
+committed entries to the store one at a time, in log order. The store
+remembers the highest leader term that has written to it, the \emph{fence},
+and rejects a hand-off from an older term. It also remembers how many
+entries it has accepted and ignores an entry it has already accepted. An old
+leader that has not yet noticed its replacement therefore cannot overwrite
+the effects of a newer leader.
+
+A change of leader causes two problems. First, the new leader does not know
+which committed entries its predecessor had already handed off. Second, Raft
+does not let a leader commit an entry from an earlier term just by counting
+the replicas that store it~\cite[Sec.~5.4.2]{ongaro2014search}, so the new
+leader cannot commit the old entries directly. Raft solves the second
+problem with a \emph{no-op} entry, and we use the same entry for the first.
+Directly after its election, the new leader appends an entry without a
+command, from its own term, which we call its \emph{barrier}. Committing the
+barrier also commits every entry before it. Since the store accepts entries
+only in log order, the barrier reaches the store only after all earlier
+entries. Only then is the leader \emph{ready}, that is, allowed to make new
+coordination decisions. An entry that the old leader had committed but not
+handed off therefore reaches the store before the new leader makes any new
+decision.
+
+\autoref{fig:le-roles} shows the resulting roles of a replica. The two
+leader boxes are one role, \emph{Leader}, with the flag \texttt{ready}. A
+crash can happen in every role. A crashed replica is \emph{Down}; when it
+restarts it keeps its term, its vote and its log, which are on disk, and
+continues as a follower.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/leader_election/le_roles.pdf}
+  \caption{Roles of one replica and the events that change them.}
+  \label{fig:le-roles}
+\end{figure}
+
+\paragraph{Differences from Raft.}
+We kept the election rules of Raft and simplified three things.
+A leader sends one log entry per \texttt{Append} message, and it commits
+only when a majority stores its whole log; Raft also commits a prefix of the
+log. Followers do not learn which entries are committed, because only the
+leader hands entries to the store. The store with its fence is our
+addition. In Raft, each replica applies committed entries to its own copy of
+a state machine, while in Aurora Engine the effects go to one shared
+database.
+
+\subsubsection{Requirements}
+\label{sec:le-req}
+
+LE serves goals \reqref{G3} and \reqref{G5}. It has three functional
+requirements:
+
+\begin{itemize}[leftmargin=2em]
+  \item \reqdef{FR-LE-1}: When its election timer fires, a follower or
+        candidate starts a new term, votes for itself and requests the votes
+        of the other replicas. A replica votes for at most one candidate per
+        term, and only for a candidate whose log is at least as up to date
+        as its own.
+  \item \reqdef{FR-LE-2}: A candidate with the votes of a majority becomes
+        leader. A replica that receives a message with a higher term adopts
+        that term and becomes a follower. Term, vote and log survive a crash.
+  \item \reqdef{FR-LE-3}: A new leader appends a no-op barrier from its own
+        term, copies its log to the followers, commits the barrier and hands
+        all committed entries up to the barrier to the store. Only then does
+        it make new decisions.
+\end{itemize}
+
+\autoref{tab:ea-le} lists what we assume about the environment.
+\reqref{EA-LE-4} needs an explanation. Even with a working majority, an
+election can fail: if B and C both time out in the same term, each votes for
+itself and neither gets a second vote (\autoref{fig:le-split}). Both then
+retry in a higher term, and the same can happen again. Raft avoids this in
+practice with randomized election timeouts, so that usually one candidate
+starts well before the other. A model checker has no notion of time, so we
+state the effect of randomized timeouts as an assumption.
+
+\begin{reqtable}{Assumption}{Environmental assumptions of leader election.}{tab:ea-le}
+  \reqRow{\reqdef{EA-LE-1}}{Messages between replicas may be delayed or lost,
+        but are not corrupted. A network partition may separate a replica
+        from the other two for some time.}
+        {Missing messages only make a replica suspect a failure; they do not
+        prove one.}
+  \reqRow{\reqdef{EA-LE-2}}{Replicas may crash and restart. They do not lie
+        (no Byzantine faults). For liveness, a majority is eventually up and
+        can reach each other.}
+        {Without a majority no candidate can win.}
+  \reqRow{\reqdef{EA-LE-3}}{Term, vote and log of a replica are kept on disk
+        and survive a crash.}
+        {A replica that forgot its vote could vote twice in one term.}
+  \reqRow{\reqdef{EA-LE-4}}{For liveness, an election timer fires only when
+        the replica hears no leader of its term, a majority would accept its
+        log, and no other such candidate is running.}
+        {This replaces randomized election timeouts. Without it, elections
+        can collide forever.}
+\end{reqtable}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/leader_election/LE_Split_Vote.pdf}
+  \caption{A split vote in term 2, followed by a successful retry in term 3.}
+  \label{fig:le-split}
+\end{figure}
+
+The safety requirements in \autoref{tab:sreq-le} must hold under every
+behaviour of the environment, including the behaviour that
+\reqref{EA-LE-4} excludes. Only the liveness requirements in
+\autoref{tab:lreq-le} depend on \reqref{EA-LE-2} and \reqref{EA-LE-4}.
+
+\begin{reqtable}{Requirement}{Safety requirements of leader election.}{tab:sreq-le}
+  \reqRow{\reqdef{SREQ-LE-1}}{At most one replica is elected leader in each term.}
+        {Two leaders of one term could make conflicting decisions
+        (\reqref{G5}).}
+  \reqRow{\reqdef{SREQ-LE-2}}{A replica votes for at most one candidate per term.}
+        {This is what makes two majorities in one term impossible.}
+  \reqRow{\reqdef{SREQ-LE-3}}{The term of a replica never decreases.}
+        {An old message must not take a replica back to an earlier term.}
+  \reqRow{\reqdef{SREQ-LE-4}}{Every leader holds all entries that were
+        committed in earlier terms.}
+        {Committed decisions survive a change of leader (\reqref{G3}).}
+  \reqRow{\reqdef{SREQ-LE-5}}{No log index is ever committed with two
+        different entries.}
+        {All replicas agree on the committed history.}
+  \reqRow{\reqdef{SREQ-LE-6}}{A leader becomes ready only after its barrier
+        has been committed and accepted by the store.}
+        {Earlier committed decisions reach the store before new ones.}
+  \reqRow{\reqdef{SREQ-LE-7}}{The store accepts only committed entries, in
+        log order, each index at most once, and never from a term older
+        than the fence.}
+        {An old leader must not change the database (\reqref{G3}).}
+\end{reqtable}
+
+\begin{reqtableplain}{Requirement}{Liveness requirements of leader election.}{tab:lreq-le}
+  \reqRowPlain{\reqdef{LREQ-LE-1}}{After the leader crashes or is cut off,
+        the cluster eventually has exactly one leader again, and that
+        leader stays.}
+  \reqRowPlain{\reqdef{LREQ-LE-2}}{A crashed replica eventually restarts as a
+        follower.}
+  \reqRowPlain{\reqdef{LREQ-LE-3}}{After the leader crashes, a leader
+        eventually becomes ready, and every committed entry eventually
+        reaches the store.}
+\end{reqtableplain}
