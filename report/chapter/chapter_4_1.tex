@@ -24,7 +24,7 @@ message on the rendezvous channel \texttt{signal[i]}. Sending and receiving
 on a rendezvous channel happen in one step, so the Environment checks the
 condition for a timeout in the same step in which the replica reacts to it.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=0.85\linewidth]{figures/leader_election/le_structure.pdf}
   \caption{Processes, channels and shared variables of the model. Each solid
@@ -36,7 +36,7 @@ condition for a timeout in the same step in which the replica reacts to it.
 \autoref{tab:le-messages} lists the four message kinds. Every message
 carries its kind and the term of its sender.
 
-\begin{table}[H]
+\begin{table}[htbp]
   \centering
   \caption{Messages between replicas.}
   \label{tab:le-messages}
@@ -108,11 +108,10 @@ for a timer that fires too early, for example while a leader is still
 working, or for a split vote. The safety runs use these timeouts, because
 safety must hold even when the timing assumption fails.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}
+\medskip
 \lstinputlisting[firstline=103,lastline=112,firstnumber=103,caption={The
 election window of \reqref{EA-LE-4}. \texttt{MUTATION=6} reduces it to
 ``no leader heard''.},label={lst:le-window}]{modeling/leader_election.pml}
-\end{minipage}
 
 \paragraph{The store.}
 The store consists of two global variables, \texttt{fence} and
@@ -127,10 +126,9 @@ once it has committed and handed off its barrier and \texttt{fence} still
 equals its own term. The assertion in line 449 then checks that the store
 really holds the barrier.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}
+\medskip
 \lstinputlisting[firstline=426,lastline=451,firstnumber=426,caption={Hand-off
 to the store and the ready event.},label={lst:le-handoff}]{modeling/leader_election.pml}
-\end{minipage}
 
 \paragraph{Initial state.}
 The run starts in term 1 with A as a ready leader. Index 1 holds a no-op of
@@ -155,7 +153,7 @@ vector takes between 300 and 324 bytes, depending on the configuration.
 \autoref{fig:le-recovery} shows one run of the configuration in which A
 crashes, following a trail produced by \textsc{Spin}.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/leader_election/le_recovery.pdf}
   \caption{One run after A crashes. B is elected in term 2, fills the gap in
@@ -181,7 +179,7 @@ The term of a replica never decreases, so a second vote in the same term
 happens while that term is still current, and the stored vote is then the
 first vote of that term.
 
-\begin{table}[H]
+\begin{table}[htbp]
   \centering
   \caption{Assertions of the model and the requirements they check.}
   \label{tab:le-asserts}
@@ -215,10 +213,9 @@ old term in \reqref{SREQ-LE-7} is also built into the store and has no
 assertion of its own; the assertions in lines 435 and 436 apply to every
 write the store accepts.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}
+\medskip
 \lstinputlisting[firstline=384,lastline=399,firstnumber=384,caption={Checks
 when a candidate wins.},label={lst:le-win}]{modeling/leader_election.pml}
-\end{minipage}
 
 \subsubsection{Liveness Properties}
 \label{sec:le-liveness}
@@ -227,10 +224,9 @@ The liveness requirements are expressed by three LTL formulas
 (\autoref{lst:le-ltl}). Each formula is compiled alone, selected with
 \texttt{-DLTL\_}\emph{name}.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}
+\medskip
 \lstinputlisting[firstline=569,lastline=589,firstnumber=569,caption={LTL
 properties.},label={lst:le-ltl}]{modeling/leader_election.pml}
-\end{minipage}
 
 \begin{itemize}[leftmargin=2em]
   \item \texttt{stable\_leader}: from some point on, there is exactly one
@@ -285,7 +281,7 @@ its configuration. We repeated the four LTL runs with
 \texttt{-DNOREDUCE}; they again found no error (27{,}966, 6{,}901, 17{,}301
 and 12{,}770 states).
 
-\begin{table}[H]
+\begin{table}[htbp]
   \centering
   \caption{Results for \texttt{MUTATION=0}. Faults: crashes / partitions /
     lost requests / early timeouts. In the crash runs for safety any replica
@@ -318,7 +314,7 @@ Depth is the length of the counterexample that \textsc{Spin} reported.
 Depth-first search returns the first counterexample it finds, not the
 shortest one.
 
-\begin{table}[H]
+\begin{table}[htbp]
   \centering
   \caption{Mutation runs. Each one stops at the first error.}
   \label{tab:le-mutations}

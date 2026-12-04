@@ -1,4 +1,3 @@
-\clearpage
 \subsection{Leader Election Mechanism (LE)}
 \label{sec:le}
 
@@ -38,7 +37,7 @@ replicas this needs $2q > N$. To keep a majority when $f$ replicas have
 failed, we also need $q \le N - f$. Both together give $N \ge 2f + 1$, so
 tolerating one failed replica needs three replicas with a majority of two.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=0.75\linewidth]{figures/leader_election/LE_Quorum_Intersection.pdf}
   \caption{Two candidates in the same term. Their majorities would share
@@ -97,7 +96,7 @@ crash can happen in every role. A crashed replica is \emph{Down}; when it
 restarts it keeps its term, its vote and its log, which are on disk, and
 continues as a follower.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/leader_election/le_roles.pdf}
   \caption{Roles of one replica and the events that change them.}
@@ -164,7 +163,7 @@ state the effect of randomized timeouts as an assumption.
         can collide forever.}
 \end{reqtable}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=0.85\linewidth]{figures/leader_election/LE_Split_Vote.pdf}
   \caption{A split vote in term 2, followed by a successful retry in term 3.}
